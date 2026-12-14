@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, MapPin, Clock, CheckCircle, Star, Plus, Edit3, LayoutGrid, List } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, Clock, CheckCircle, Star, Plus, Edit3, LayoutGrid, List, Store, Moon, Flag } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { withTimeout } from '../lib/withTimeout'
 import { useAuth } from '../contexts/AuthContext'
@@ -9,7 +9,10 @@ import { useAppConfig } from '../contexts/AppConfigContext'
 import { useSEO } from '../hooks/useSEO'
 import { getOptimizedUrl } from '../lib/cloudinary'
 import { getCountdown } from '../lib/countdown'
-import { mmtParts, formatMyanmarDate } from '../lib/myanmarDate'
+import { mmtParts, formatMyanmarDate, toMyanmarDigits } from '../lib/myanmarDate'
+import { safeGet, safeSet } from '../lib/safeStorage'
+import { myanmarDateFor, formatMyanmarLunarDate, myanmarMonthSubtitle } from '../lib/myanmarCalendar'
+import { marketTownIndex, marketTownName, marketTownPanelName, holidayNameFor, TAUNGGYI_INDEX } from '../lib/calendarOverlays'
 import { showError, showSuccess } from '../lib/toast'
 import WeeklyView from '../components/WeeklyView'
 
@@ -20,6 +23,27 @@ const EN_MONTHS_S = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'
 const EN_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 const MM_DAYS   = ['တ','လ','အ','ဗ','က','သ','နွ']
 const EN_DAYS   = ['Su','Mo','Tu','We','Th','Fr','Sa']
+
+// v9.45: calendar overlays (market day / Myanmar calendar / public
+// holidays) on the existing calendar — three toggles, all ON by
+// default, persisted per-device via safeStorage (works logged out).
+// Corrupt/absent storage falls back to the defaults.
+const DEFAULT_OVERLAYS = { market: true, myanmar: true, holidays: true }
+function loadOverlays() {
+  try {
+    const raw = safeGet('cd_cal_overlays')
+    if (!raw) return { ...DEFAULT_OVERLAYS }
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_OVERLAYS }
+    return {
+      market: typeof parsed.market === 'boolean' ? parsed.market : true,
+      myanmar: typeof parsed.myanmar === 'boolean' ? parsed.myanmar : true,
+      holidays: typeof parsed.holidays === 'boolean' ? parsed.holidays : true,
+    }
+  } catch {
+    return { ...DEFAULT_OVERLAYS }
+  }
+}
 
 function isSameDay(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -293,6 +317,15 @@ export default function CalendarPage() {
   const [viewMode, setViewMode]     = useState('month')
   const [eventCats, setEventCats]   = useState([])
   const [selEventCat, setSelEventCat] = useState(null)
+  const [overlays, setOverlays]     = useState(loadOverlays)
+  const anyOverlay = overlays.market || overlays.myanmar || overlays.holidays
+  function toggleOverlay(key) {
+    setOverlays(prev => {
+      const next = { ...prev, [key]: !prev[key] }
+      safeSet('cd_cal_overlays', JSON.stringify(next))
+      return next
+    })
+  }
 
   // Build calendar grid for current view month
   const firstDay = new Date(viewYear, viewMonth, 1).getDay()
@@ -471,6 +504,30 @@ export default function CalendarPage() {
         </button>
       </div>
 
+      {/* ── v9.45 overlay toggles ── */}
+      <div className="px-4 mb-3 flex gap-2">
+        {[
+          { key: 'market', icon: Store, label: lang === 'mm' ? 'ဈေးနေ့' : 'Market day' },
+          { key: 'myanmar', icon: Moon, label: lang === 'mm' ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar' },
+          { key: 'holidays', icon: Flag, label: lang === 'mm' ? 'ရုံးပိတ်ရက်' : 'Public holidays' },
+        ].map(chip => {
+          const Icon = chip.icon
+          const on = overlays[chip.key]
+          return (
+            <button
+              key={chip.key}
+              role="switch"
+              aria-checked={on}
+              onClick={() => toggleOverlay(chip.key)}
+              className={'flex-1 min-w-0 min-h-[40px] flex items-center justify-center gap-1 px-0.5 rounded-full text-[10px] leading-tight font-semibold border transition-colors ' + (on ? 'bg-brand-600/60 text-brand-200 border-brand-400/40' : 'bg-white/5 text-white/50 border-white/10')}
+            >
+              <Icon size={12} className="flex-shrink-0" />
+              <span className="text-center min-w-0 break-words">{chip.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
       {/* ── Category filter ── */}
       {eventCats.length > 0 && (
         <div className="px-4 mb-3 flex flex-wrap gap-2 pb-1">
@@ -507,6 +564,9 @@ export default function CalendarPage() {
               {MONTHS[viewMonth]}
             </p>
             <p className="text-[10px] text-white/60 font-mono">{viewYear}</p>
+            {overlays.myanmar && (
+              <p className="text-[10px] text-white/50 font-myanmar mt-0.5">{myanmarMonthSubtitle(viewYear, viewMonth, lang === 'mm')}</p>
+            )}
           </div>
           <button
             onClick={nextMonth}
@@ -533,12 +593,23 @@ export default function CalendarPage() {
             const isToday = isSameDay(date, new Date())
             const isSelected = isSameDay(date, selected)
             const hasDots = dots.length > 0
+            const gy = date.getFullYear()
+            const gm = date.getMonth() + 1
+            const gd = date.getDate()
+            const townIdx = anyOverlay ? marketTownIndex(gy, gm, gd) : -1
+            const lunar = overlays.myanmar ? myanmarDateFor(gy, gm, gd) : null
+            const holiday = overlays.holidays ? holidayNameFor(gy, gm, gd, lang === 'mm') : null
+            const ariaFacts = []
+            if (overlays.market) ariaFacts.push(lang === 'mm' ? `${marketTownName(gy, gm, gd, true)} ဈေးနေ့` : `${marketTownName(gy, gm, gd, false)} market day`)
+            if (lunar) ariaFacts.push(formatMyanmarLunarDate(lunar, lang === 'mm'))
+            if (holiday) ariaFacts.push(holiday)
 
             return (
               <button
                 key={date.toISOString()}
                 onClick={() => setSelected(date)}
-                className={`relative flex flex-col items-center justify-start py-1.5 rounded-xl transition-all ${
+                aria-label={anyOverlay ? `${gd} ${MONTHS[viewMonth]} ${gy}, ${ariaFacts.join(', ')}` : undefined}
+                className={`relative flex flex-col items-center justify-start py-1.5 rounded-xl transition-all ${anyOverlay ? 'min-h-[54px] min-w-0 ' : ''}${
                   isSelected
                     ? 'bg-brand-600/70 border border-brand-400/50'
                     : isToday
@@ -548,13 +619,42 @@ export default function CalendarPage() {
                     : 'hover:bg-white/4'
                 }`}
               >
+                {lunar && (
+                  <span aria-hidden="true" className="absolute top-0.5 left-1 text-[8.5px] leading-none text-white/45">
+                    {lang === 'mm' ? toMyanmarDigits(lunar.day) : lunar.day}
+                  </span>
+                )}
+                {lunar && lunar.phase === 'full' && (
+                  <span aria-hidden="true" className="absolute top-1 right-1 w-[7px] h-[7px] rounded-full bg-gold-400" />
+                )}
+                {lunar && lunar.phase === 'new' && (
+                  <span aria-hidden="true" className="absolute top-1 right-1 w-[7px] h-[7px] rounded-full border border-white/40" />
+                )}
                 <span className={`text-xs font-display font-semibold leading-none ${
-                  isSelected ? 'text-white' : isToday ? 'text-gold-400' : hasDots ? 'text-white' : 'text-white/60'
+                  isSelected ? 'text-white' : holiday ? 'text-red-400' : isToday ? 'text-gold-400' : hasDots ? 'text-white' : 'text-white/60'
                 }`}>
                   {date.getDate()}
                 </span>
-                {/* Event dots */}
-                {hasDots && (
+                {overlays.market && (
+                  <span className={`mt-0.5 max-w-full truncate leading-tight ${lang === 'mm' ? 'text-[9px]' : 'text-[8px]'} ${townIdx === TAUNGGYI_INDEX ? 'text-gold-400 font-semibold' : 'text-white/55'}`}>
+                    {marketTownName(gy, gm, gd, lang === 'mm')}
+                  </span>
+                )}
+                {/* Event dots — fixed-height spacer row in overlay
+                    mode so rows never jump; unchanged when all off. */}
+                {anyOverlay ? (
+                  <div className="flex gap-0.5 mt-1 h-1 flex-wrap justify-center max-w-[28px]">
+                    {dots.slice(0, 3).map((_, di) => (
+                      <div
+                        key={di}
+                        className={`w-1 h-1 rounded-full ${isSelected ? 'bg-white/70' : 'bg-brand-400'}`}
+                      />
+                    ))}
+                    {dots.length > 3 && (
+                      <div className="w-1 h-1 rounded-full bg-white/30" />
+                    )}
+                  </div>
+                ) : hasDots && (
                   <div className="flex gap-0.5 mt-1 flex-wrap justify-center max-w-[28px]">
                     {dots.slice(0, 3).map((_, di) => (
                       <div
@@ -571,6 +671,40 @@ export default function CalendarPage() {
             )
           })}
         </div>
+
+        {/* v9.45 legend — enabled overlays only */}
+        {anyOverlay && (
+          <div className="flex flex-wrap gap-x-3 gap-y-1 px-3 pb-3 pt-1 text-[10px] text-white/60">
+            {overlays.market && (
+              <span className="flex items-center gap-1">
+                <span className="text-gold-400 font-semibold">{lang === 'mm' ? 'တောင်ကြီး' : 'Taunggyi'}</span>
+                {lang === 'mm' ? 'ဈေးနေ့' : 'market'}
+              </span>
+            )}
+            {overlays.myanmar && (
+              <span className="flex items-center gap-1">
+                <span className="w-[7px] h-[7px] rounded-full bg-gold-400" />
+                {lang === 'mm' ? 'လပြည့်' : 'Full moon'}
+              </span>
+            )}
+            {overlays.myanmar && (
+              <span className="flex items-center gap-1">
+                <span className="w-[7px] h-[7px] rounded-full border border-white/40" />
+                {lang === 'mm' ? 'လကွယ်' : 'New moon'}
+              </span>
+            )}
+            {overlays.holidays && (
+              <span className="flex items-center gap-1">
+                <span className="text-red-400 font-semibold">15</span>
+                {lang === 'mm' ? 'ရုံးပိတ်ရက်' : 'Public holiday'}
+              </span>
+            )}
+            <span className="flex items-center gap-1">
+              <span className="w-1 h-1 rounded-full bg-brand-400" />
+              {lang === 'mm' ? 'Event ရှိသောနေ့' : 'Event day'}
+            </span>
+          </div>
+        )}
 
         {/* Loading state */}
         {loading && (
@@ -597,6 +731,7 @@ export default function CalendarPage() {
           selected={selected}
           setSelected={setSelected}
           lang={lang}
+          overlays={overlays}
         />
       )}
 
@@ -619,6 +754,40 @@ export default function CalendarPage() {
             <span className="badge bg-green-500/20 text-green-400 border border-green-500/30 text-[9px]">{lang === 'mm' ? 'ဒီနေ့' : 'Today'}</span>
           )}
         </div>
+
+        {anyOverlay && (() => {
+          const sy = selected.getFullYear()
+          const sm = selected.getMonth() + 1
+          const sd = selected.getDate()
+          const selHoliday = overlays.holidays ? holidayNameFor(sy, sm, sd, lang === 'mm') : null
+          return (
+            <div className="space-y-1 mb-3">
+              {overlays.market && (
+                <p className="flex items-center gap-1.5 text-xs text-white/80">
+                  <Store size={13} className="text-gold-400 flex-shrink-0" />
+                  <span>
+                    <span className={marketTownIndex(sy, sm, sd) === TAUNGGYI_INDEX ? 'text-gold-400 font-semibold' : ''}>
+                      {marketTownPanelName(sy, sm, sd, lang === 'mm')}
+                    </span>
+                    {lang === 'mm' ? ' ဈေးနေ့' : ' market day'}
+                  </span>
+                </p>
+              )}
+              {overlays.myanmar && (
+                <p className="flex items-center gap-1.5 text-xs text-white/80">
+                  <Moon size={13} className="text-white/60 flex-shrink-0" />
+                  <span>{lang === 'mm' ? `မြန်မာရက် — ${formatMyanmarLunarDate(myanmarDateFor(sy, sm, sd), true)}` : `Myanmar date — ${formatMyanmarLunarDate(myanmarDateFor(sy, sm, sd), false)}`}</span>
+                </p>
+              )}
+              {selHoliday && (
+                <p className="flex items-center gap-1.5 text-xs text-white/80">
+                  <Flag size={13} className="text-red-400 flex-shrink-0" />
+                  <span>{lang === 'mm' ? `ရုံးပိတ်ရက် — ${selHoliday}` : `Public holiday — ${selHoliday}`}</span>
+                </p>
+              )}
+            </div>
+          )
+        })()}
 
         <div className="space-y-2">
           {selectedEvents.map(ev => (

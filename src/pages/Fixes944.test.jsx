@@ -118,9 +118,11 @@ describe('v9.44 (B) RENAME — the direct-only row is "အမျိုးအစ�
 })
 
 // v9.44 (F) CHANGELOG — the 9.44 entry in version-changes.json matches
-// the Header.jsx history entry (Burmese), zero Admin, and the offline
-// fallback leads with the same items. Follows the 9.43 (F) pattern;
-// the current-version pins moved here from Fixes943.test.jsx.
+// the Header.jsx history entry (Burmese), zero Admin. Follows the
+// 9.43 (F) pattern. v9.45 ROLL-FORWARD: the current-version pins
+// (pkg.version, the modal lead date, LEAD_FALLBACK_MY_945) now live
+// in CalendarPage945.test.jsx (F) for 9.45 — this block keeps only
+// the historical 9.44 entry pin.
 const CHANGES_MY_944 = [
   'အမျိုးအစား ပြောင်းလိုက်တဲ့ လုပ်ငန်းကို အဟောင်းစာရင်းမှာ ဆက်မပြတော့ပါ — ပြောင်းလိုက်တာနဲ့ ချက်ချင်း ပျောက်သွားမည်',
   'အမျိုးအစားခွဲ မသတ်မှတ်ရသေးတဲ့ ဆိုင်တွေကို "အားလုံး" လို့ မပြတော့ဘဲ "အမျိုးအစားခွဲ မရှိ" လို့ ပြမည်',
@@ -138,8 +140,6 @@ describe('v9.44 (F) CHANGELOG — 9.44 entry, Header match, zero Admin', () => {
     expect(changes['9.44']).toBeTruthy()
     expect(changes['9.44'].changesMy).toEqual(CHANGES_MY_944)
     expect(changes['9.44'].changesEn).toEqual(CHANGES_EN_944)
-    const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.44')
     const header = readFileSync(join(srcDir, 'components', 'Header.jsx'), 'utf8')
     expect(header).toContain("{ v: '9.44', date: '2026-11-15'")
     for (const item of CHANGES_MY_944) {
@@ -148,15 +148,5 @@ describe('v9.44 (F) CHANGELOG — 9.44 entry, Header match, zero Admin', () => {
     const entry = header.slice(header.indexOf("{ v: '9.44'"), header.indexOf("{ v: '9.43'"))
     expect(entry).not.toMatch(/Admin/i)
     expect(JSON.stringify(changes['9.44'])).not.toMatch(/Admin/i)
-    // The modal's lead block (v{APP_VERSION} badge) must carry the
-    // CURRENT version's date, not the previous version's.
-    const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.44'"))
-    expect(lead).toContain('2026-11-15')
-    // The offline fallback constant carries the same 9.44 items.
-    expect(header).toContain('LEAD_FALLBACK_MY_944')
-    const fallback = header.slice(header.indexOf('LEAD_FALLBACK_MY_944 = ['), header.indexOf('LEAD_FALLBACK_MY_944 = [') + 2000)
-    for (const item of CHANGES_MY_944) {
-      expect(fallback).toContain(item)
-    }
   })
 })

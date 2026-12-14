@@ -1,4 +1,6 @@
 import { mmtParts, MY_MONTHS, MY_WEEKDAYS } from '../lib/myanmarDate'
+import { myanmarDateFor, formatMyanmarLunarShort } from '../lib/myanmarCalendar'
+import { marketTownIndex, marketTownName, holidayNameFor, TAUNGGYI_INDEX } from '../lib/calendarOverlays'
 
 // Hardcoded English names — the grid is built from local Dates, and
 // toLocaleDateString('en-US') is dropped for consistency with the
@@ -22,7 +24,8 @@ function isSameDay(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
-export default function WeeklyView({ events = [], selected, setSelected, lang = 'mm' }) {
+export default function WeeklyView({ events = [], selected, setSelected, lang = 'mm', overlays = { market: false, myanmar: false, holidays: false } }) {
+  const anyOverlay = overlays.market || overlays.myanmar || overlays.holidays
   const weekStart = new Date(selected)
   weekStart.setDate(selected.getDate() - selected.getDay())
 
@@ -91,6 +94,42 @@ export default function WeeklyView({ events = [], selected, setSelected, lang = 
                 </span>
               )}
             </div>
+            {anyOverlay && (() => {
+              const gy = day.getFullYear()
+              const gm = day.getMonth() + 1
+              const gd = day.getDate()
+              const holiday = overlays.holidays ? holidayNameFor(gy, gm, gd, lang === 'mm') : null
+              const segments = []
+              if (overlays.market) {
+                segments.push(
+                  <span key="market">
+                    <span className={marketTownIndex(gy, gm, gd) === TAUNGGYI_INDEX ? 'text-gold-400 font-semibold' : ''}>
+                      {marketTownName(gy, gm, gd, lang === 'mm')}
+                    </span>
+                    {lang === 'mm' ? ' ဈေးနေ့' : ' market day'}
+                  </span>
+                )
+              }
+              if (overlays.myanmar) {
+                segments.push(
+                  <span key="myanmar">{formatMyanmarLunarShort(myanmarDateFor(gy, gm, gd), lang === 'mm')}</span>
+                )
+              }
+              if (holiday) {
+                segments.push(<span key="holiday" className="text-red-400">{holiday}</span>)
+              }
+              if (segments.length === 0) return null
+              return (
+                <p className="text-[10px] text-white/60 mb-1.5 flex flex-wrap gap-x-1">
+                  {segments.map((seg, si) => (
+                    <span key={si} className="flex gap-x-1">
+                      {si > 0 && <span>·</span>}
+                      {seg}
+                    </span>
+                  ))}
+                </p>
+              )
+            })()}
             {dayEvents.length === 0 ? (
               <p className="text-[10px] text-white/60 font-myanmar">
                 {lang === 'mm' ? 'Event မရှိ' : 'No events'}

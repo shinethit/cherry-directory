@@ -84,24 +84,26 @@ const CHANGES_EN_939 = [
   'Listing cards render faster — long lists scroll more smoothly',
 ]
 
-// v9.44 ROLL-FORWARD: tests (F1)/(F2) pin the modal MECHANISM, not a
+// v9.45 ROLL-FORWARD: tests (F1)/(F2) pin the modal MECHANISM, not a
 // frozen version — the prompt only fires when the server version is
-// NEWER than the running APP_VERSION (now 9.44), and the post-update
+// NEWER than the running APP_VERSION (now 9.45), and the post-update
 // modal leads with the CURRENT version's log. So F1/F2 carry the
-// current (9.44) log: serverVersion '9.45' in F1 (a newer version
-// carrying the 9.44 log) and version.json '9.44' in F2. The 9.39 log
+// current (9.45) log: serverVersion '9.46' in F1 (a newer version
+// carrying the 9.45 log) and version.json '9.45' in F2. The 9.39 log
 // itself is still pinned by (F3) below and by version-changes.json.
-// The SAME strings live in version-changes.json (9.44) and in the
-// Header.jsx 9.44 entry (Burmese).
-const CHANGES_MY_944 = [
-  'အမျိုးအစား ပြောင်းလိုက်တဲ့ လုပ်ငန်းကို အဟောင်းစာရင်းမှာ ဆက်မပြတော့ပါ — ပြောင်းလိုက်တာနဲ့ ချက်ချင်း ပျောက်သွားမည်',
-  'အမျိုးအစားခွဲ မသတ်မှတ်ရသေးတဲ့ ဆိုင်တွေကို "အားလုံး" လို့ မပြတော့ဘဲ "အမျိုးအစားခွဲ မရှိ" လို့ ပြမည်',
-  'စာရင်းအပေါ်က အရေအတွက် (ဥပမာ 37/37) လည်း ပြောင်းလိုက်တဲ့ အတိုင်း ချက်ချင်း မှန်သွားမည်',
+// The SAME strings live in version-changes.json (9.45) and in the
+// Header.jsx 9.45 entry (Burmese).
+const CHANGES_MY_945 = [
+  'ပြက္ခဒိန်မှာ ဈေးနေ့ ပြနိုင်ပြီ — ရွှေညောင် → ညောင်ရွှေ → ဟိုပုံး → တောင်ကြီး → တောင်နီ ၅ ရက် အလှည့်ကျ၊ တောင်ကြီးနေ့ကို ရွှေရောင်ဖြင့် ပြသည်',
+  'မြန်မာရက်စွဲ ပြနိုင်ပြီ — လဆန်း/လပြည့်/လဆုတ်/လကွယ် အပါအဝင်',
+  'မြန်မာနိုင်ငံ ရုံးပိတ်ရက်များ ပြနိုင်ပြီ — ပိတ်ရက်ကို အနီရောင်ဖြင့် ပြသည်',
+  'အပေါ်က ခလုတ် သုံးခုဖြင့် တစ်ခုချင်း ဖွင့်/ပိတ် ရွေးနိုင်သည်',
 ]
-const CHANGES_EN_944 = [
-  'A listing moved to another category disappears from the old list at once — no more stale row after a category change',
-  'Shops with no sub-category are no longer called "အားလုံး" — the row is now "အမျိုးအစားခွဲ မရှိ" (No sub-category)',
-  'The count above the list (e.g. 37/37) now follows the move at once too',
+const CHANGES_EN_945 = [
+  'Market days now show on the calendar — Shwe Nyaung → Nyaung Shwe → Hopone → Taunggyi → Taung Ni, every 5 days; Taunggyi day in gold',
+  'Myanmar dates now show — waxing/full moon/waning/new moon',
+  'Myanmar public holidays now show — holiday dates in red',
+  'Use the three buttons at the top to show or hide each one',
 ]
 const CHANGES_MY_940 = [
   'Category အသစ် ထည့်လိုက်တာနဲ့ ပင်မစာမျက်နှာနဲ့ Directory မှာ ချက်ချင်း ပေါ်ပြီ — ၅ မိနစ် စောင့်စရာ မလိုတော့ပါ',
@@ -487,30 +489,30 @@ describe('v9.39 (E) COLD ENTRY still chains normally to completion', () => {
 
 describe('v9.39 (F) MODAL — full new-version change log, all bullets, from version.json', () => {
   it('(F1) UpdatePrompt renders the full new-version log under the heading', async () => {
-    swMock.serverVersion = '9.45'
-    swMock.serverChanges = { changesMy: CHANGES_MY_944, changesEn: CHANGES_EN_944 }
+    swMock.serverVersion = '9.46'
+    swMock.serverChanges = { changesMy: CHANGES_MY_945, changesEn: CHANGES_EN_945 }
     render(<UpdatePrompt />)
     await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 5000 })
-    for (const item of CHANGES_MY_944) {
+    for (const item of CHANGES_MY_945) {
       expect(screen.getByText(item)).toBeTruthy()
     }
     // Reload + dismiss behaviour is unchanged.
     expect(screen.getByText('ပြန်ဖွင့်မည်')).toBeTruthy()
   }, 20000)
 
-  it('(F2) post-update modal leads with the 9.44 log from live version.json and says "Version 9.44"', async () => {
+  it('(F2) post-update modal leads with the 9.45 log from live version.json and says "Version 9.45"', async () => {
     window.localStorage.setItem('cherry_onboarding_done', '1')
     window.localStorage.removeItem('cherry_last_seen_version')
     const fetchMock = vi.fn(async () => ({
       ok: true,
-      json: async () => ({ version: '9.44', changesMy: CHANGES_MY_944, changesEn: CHANGES_EN_944 }),
+      json: async () => ({ version: '9.45', changesMy: CHANGES_MY_945, changesEn: CHANGES_EN_945 }),
     }))
     vi.stubGlobal('fetch', fetchMock)
     try {
       renderHeader()
       await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 8000 })
-      expect(screen.getByText('Version 9.44')).toBeTruthy()
-      for (const item of CHANGES_MY_944) {
+      expect(screen.getByText('Version 9.45')).toBeTruthy()
+      for (const item of CHANGES_MY_945) {
         expect(screen.getByText(item)).toBeTruthy()
       }
       expect(fetchMock).toHaveBeenCalled()

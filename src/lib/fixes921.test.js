@@ -173,7 +173,7 @@ describe('Bug C: /prices last content clears the Submit FAB', () => {
 describe('v9.21: version + Change Log Admin rule', () => {
   it('package.json is 9.25 (work copy bumped; the 9.21 entry below is still the 9.21 record)', () => {
     const pkg = JSON.parse(readFileSync(join(srcDir, '..', 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.44')
+    expect(pkg.version).toBe('9.45')
   })
 
   it('the 9.21 entry is new, on top, dated 2026-11-06, with zero Admin mentions', () => {
@@ -196,9 +196,12 @@ describe('v9.21: version + Change Log Admin rule', () => {
     expect(entry).toContain('floating ခလုတ်များ (+ တင်မည်)')
   })
 
-  it('older entries are untouched (9.17 and earlier still mention Admin — out of scope)', () => {
+  it('v9.45 scrub: older entries no longer mention Admin either (9.16 entry removed)', () => {
     const header = read('components/Header.jsx')
-    const entry917 = changelogEntry(header, '9.17', '9.16')
-    expect(entry917).toContain('Admin')
+    // The pure-Admin 9.16 entry is gone, so 9.17 is followed by 9.15.
+    expect(header).not.toContain("{ v: '9.16'")
+    const entry917 = changelogEntry(header, '9.17', '9.15')
+    expect(entry917).not.toContain('Admin')
+    expect(entry917).toContain('စာရင်း / အလုပ်အကိုင် / ဆီဆိုင် / ဈေးနှုန်း စစ်ဆေးချက်')
   })
 })
