@@ -40,7 +40,7 @@ export default function IconPicker({ value, onChange, label }) {
             </div>
             <div className="p-3">
               <div className="relative mb-3">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="ရှာမယ်..."

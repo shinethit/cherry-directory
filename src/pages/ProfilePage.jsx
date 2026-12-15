@@ -229,9 +229,14 @@ export default function ProfilePage() {
 
   async function togglePush() {
     setPushLoading(true)
-    if (pushEnabled) await disablePush()
-    else await enablePush(user?.id)
-    setPushLoading(false)
+    try {
+      if (pushEnabled) await disablePush()
+      else await enablePush(user?.id)
+    } finally {
+      // v9.48: a rejecting disable/enable used to leave the toggle
+      // disabled (spinner) until remount.
+      setPushLoading(false)
+    }
   }
 
   // v9.22 (crash): any role outside ROLE_CONFIG used to make `role`
@@ -338,7 +343,7 @@ export default function ProfilePage() {
               <div className="w-5 h-5 border-2 border-brand-400 border-t-transparent rounded-full animate-spin" />
             </div>
           )}
-          {!isOther && <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand-600 rounded-full flex items-center justify-center border-2 border-[#0d0015] text-[10px]">✏️</div>}
+          {!isOther && <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand-600 rounded-full flex items-center justify-center border-2 border-[#0d0015] text-[10px] pointer-events-none">✏️</div>}
         </div>
         {/* Avatar tap target is the 80px photo itself (F16) — the note
             below states the 2MB limit the upload check enforces. */}
@@ -358,7 +363,7 @@ export default function ProfilePage() {
                 <InfoTip lang={lang} text={lang === 'mm' ? 'မဖြစ်မနေ မဟုတ်ပါ · @name အဖြစ် ပြမည်။ စာလုံး၊ ဂဏန်း၊ underscore (_) သာ — ၃ မှ ၂၀ လုံးအထိ။' : 'Optional · shown as @name. Letters, numbers and underscore (_) only — 3 to 20 characters.'} />
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm pointer-events-none">@</span>
                 <input
                   type="text"
                   value={nickname}

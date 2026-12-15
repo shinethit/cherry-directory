@@ -17,6 +17,7 @@ import { showError } from '../lib/toast'
 import { validateListing, normalizePhone, toLatinDigits } from '../lib/validation'
 import { draftKey, saveDraft, loadDraft, clearDraft, debounce } from '../lib/draftStorage'
 import { invalidateCategoryQueries } from '../lib/queryClient'
+import { withTimeout } from '../lib/withTimeout'
 
 function Field({ label, children, required, optional }) {
   return (
@@ -55,6 +56,7 @@ export default function SubmitListingPage() {
 
   const config = useAppConfig()
   const [categories, setCategories] = useState([])
+  const [categoriesError, setCategoriesError] = useState(false)
   const [catSearch, setCatSearch] = useState('')
   const [form, setForm] = useState({
     name: '', name_mm: '', description_mm: '', description: '',
@@ -92,14 +94,31 @@ export default function SubmitListingPage() {
   // B22: bypass once the user confirms the listing is genuinely different.
   // A ref (not state) so the banner button can set it and submit in one tap.
   const dupBypassRef = useRef(false)
+  // v9.48: synchronous submit guard — setSubmitting(true) only ran
+  // AFTER the duplicate check, so two quick taps could insert twice.
+  const submitGuardRef = useRef(false)
   // B2: inline error + scroll target when required fields are missing.
   const [submitError, setSubmitError] = useState('')
   const nameInputRef = useRef(null)
   const catSelectRef = useRef(null)
 
-  useEffect(() => {
-    supabase.from('categories').select('*').eq('type', 'directory').eq('is_active', true).order('sort_order').then(({ data }) => setCategories(data || []))
-  }, [])
+  // v9.48: a failed/slow category load used to leave the required
+  // category select empty with no message — the form could never
+  // submit. Timeout + visible retry (EventFormPage pattern).
+  async function loadCategories() {
+    setCategoriesError(false)
+    try {
+      const { data, error } = await withTimeout(
+        supabase.from('categories').select('*').eq('type', 'directory').eq('is_active', true).order('sort_order'),
+        30000, 'Submit categories')
+      if (error) throw error
+      setCategories(data || [])
+    } catch (err) {
+      console.warn('Submit categories failed:', err)
+      setCategoriesError(true)
+    }
+  }
+  useEffect(() => { loadCategories() }, [])
 
   // v9.17 (Issue 2): restore an unsaved submit draft, then autosave the
   // form (debounced ~500 ms) on every change. Cleared on success.
@@ -381,10 +400,12 @@ export default function SubmitListingPage() {
       return
     }
 
+    if (submitGuardRef.current) return
+    submitGuardRef.current = true
     // B22: skip the duplicate block once the user confirmed this is a
     // genuinely different business (same name / branch phone).
     const isDup = dupBypassRef.current ? false : await checkDuplicates();
-    if (isDup) return; // တူနေရင် တင်ခွင့်မပြု
+    if (isDup) { submitGuardRef.current = false; return } // တူနေရင် တင်ခွင့်မပြု
 
     setDupError(null);
     setSubmitting(true)
@@ -453,6 +474,7 @@ export default function SubmitListingPage() {
       showError(lang === 'mm' ? 'တင်ရာတွင် အမှားဖြစ်သွားသည် — ပြန်ကြိုးစားမည်' : 'Could not submit — please check your connection and try again')
     } finally {
       setSubmitting(false)
+      submitGuardRef.current = false
     }
   }
 
@@ -675,7 +697,7 @@ export default function SubmitListingPage() {
           {/* Category search */}
           {categories.length > 8 && (
             <div className="relative mb-2">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
               <input
                 type="text"
                 value={catSearch}
@@ -691,6 +713,12 @@ export default function SubmitListingPage() {
             </div>
           )}
 
+          {categoriesError && categories.length === 0 && (
+            <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-red-300 font-myanmar">အမျိုးအစားများ တင်မရသေးပါ</p>
+              <button type="button" onClick={loadCategories} className="text-xs text-red-200 underline font-myanmar flex-shrink-0">ပြန်ကြိုးစားမည်</button>
+            </div>
+          )}
           <div className="flex gap-2">
             <select
               ref={catSelectRef}

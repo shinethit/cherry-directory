@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
-import { Search, X, ShieldCheck, ChevronDown, ChevronRight, RefreshCw } from 'lucide-react'
+import { Search, X, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, GraduationCap } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { withTimeout } from '../lib/withTimeout'
 import { fetchCategories, fetchListingCountsByCategory, sumDescendantCounts } from '../lib/prefetch'
@@ -14,6 +14,7 @@ import { buildOrFilter } from '../lib/myanmarSearch'
 import LoadRing from '../components/LoadRing'
 import { LeftRailSlot, RightRailSlot, GenericRightRail, FeaturedRailCard, EmergencyRailCard } from '../components/DesktopRails'
 import ResultsMap from '../components/ResultsMap'
+import LazyChunk from '../lib/lazyChunk'
 // v9.35: the list ring is the shared LoadRing (also used by the Home
 // Hero top-5 strip) — kept re-exported under its old name so existing
 // imports keep working.
@@ -247,6 +248,27 @@ export default function DirectoryPage() {
   // branches to is_featured instead of category_id.
   const featuredOnly = searchParams.get('featured') === 'true'
   const FEATURED_PSEUDO_ID = '__featured__'
+  // v9.48: the nationwide schools list lives UNDER the Education
+  // category (user order 2026-12-15 — a school is a business; no
+  // standalone sidebar entry). Education is matched by name, never a
+  // hardcoded id: the 9.27 migration renamed it name='Education' /
+  // name_mm='ပညာရေး', and either spelling identifies the same
+  // top-level directory category. ?schools=1 opens the list inside
+  // this page. Opening PUSHES a history entry so the phone back
+  // button returns to the Education picker; the in-page back button
+  // replaces (it is the same destination).
+  const isEducationCategory = !!selectedCategory &&
+    (selectedCategory.name === 'Education' || selectedCategory.name_mm === 'ပညာရေး')
+  const schoolsOpen = isEducationCategory && pickerStack.length === 0 &&
+    !selectedSubcategory && searchParams.get('schools') === '1'
+  function setSchoolsOpen(open) {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (open) next.set('schools', '1')
+      else next.delete('schools')
+      return next
+    }, { replace: !open })
+  }
   const [urlResolved, setUrlResolved] = useState(!urlCatId)  // true if no URL param
   const processedUrlRef = useRef(null)
   const categoriesLoadedRef = useRef(false)
@@ -1167,6 +1189,7 @@ export default function DirectoryPage() {
       const next = new URLSearchParams(prev)
       next.set('cat', cat.id)
       next.delete('level')
+      next.delete('schools')
       return next
     }, { replace: true })
   }
@@ -1419,6 +1442,36 @@ export default function DirectoryPage() {
     )
   }
 
+  // v9.48: nationwide schools level — inside the Education category,
+  // reached from the picker row below (?schools=1). The dataset chunk
+  // loads lazily in place (LazyChunk); filters stay local to the
+  // section so they never clobber the directory URL params.
+  if (schoolsOpen) {
+    return (
+      <div className="pb-8">
+        <RightRailSlot railOnly><GenericRightRail /></RightRailSlot>
+        <div className="sticky top-[var(--header-h)] z-40 bg-[#140020] border-b border-white/10">
+          <div className="px-4 py-3">
+            <button onClick={() => setSchoolsOpen(false)} className="flex items-center gap-2 py-2 px-2 -ml-2 text-white/60 hover:text-white">
+              <ChevronRight size={16} className="rotate-180" />
+              <span className="text-xs">နောက်သို့</span>
+            </button>
+            <div className="flex items-center gap-2 min-w-0 overflow-hidden">
+              <span className="text-2xl flex-shrink-0">{selectedCategory.icon || '🎓'}</span>
+              <h1 className="font-display font-bold text-lg text-white truncate">
+                {lang === 'mm' ? (selectedCategory.name_mm || selectedCategory.name) : (selectedCategory.name || selectedCategory.name_mm)}
+              </h1>
+            </div>
+          </div>
+        </div>
+        <LazyChunk
+          load={() => import('../components/NationwideSchoolsSection')}
+          label="ကျောင်းစာရင်း"
+        />
+      </div>
+    )
+  }
+
   // Render Subcategory Level
   if (selectedCategory && !selectedSubcategory) {
     // v9.40: the picker shows the CURRENT level (drilled or top).
@@ -1465,6 +1518,34 @@ export default function DirectoryPage() {
                   <button onClick={() => loadSubcategories(levelCat.id)} className="text-xs text-amber-200 underline font-myanmar flex-shrink-0">ပြန်ကြိုးစားမည်</button>
                 </div>
               )}
+              {/* v9.48: nationwide schools entry — first row of the
+                  Education picker, together with the business
+                  sub-categories below it. Count is the bundled
+                  dataset total (1,747 + 269 approved + 4 closed);
+                  nationwideSchools947.test.jsx pins the dataset
+                  lengths so this label cannot drift silently. */}
+              {isEducationCategory && pickerStack.length === 0 && (
+                <button
+                  onClick={() => setSchoolsOpen(true)}
+                  data-testid="education-schools-row"
+                  className="w-full flex items-center justify-between p-4 rounded-2xl card-dark hover:bg-white/8 transition-colors border border-brand-500/30 bg-brand-500/5"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
+                    <GraduationCap size={26} className="text-brand-300 flex-shrink-0" />
+                    <div className="text-left min-w-0 flex-1 overflow-hidden">
+                      <p className="font-display font-semibold text-white truncate">{lang === 'mm' ? 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း' : 'Nationwide Schools'}</p>
+                      <p className="text-[10px] text-white/60 font-myanmar truncate">{lang === 'mm' ? 'ခွင့်ပြုချက်ရ ကိုယ်ပိုင်ကျောင်းများ — ရှာဖွေ စစ်ထုတ်နိုင်သည်' : 'Approved private schools — search and filter'}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                    <span className="bg-brand-600/30 px-2 py-1 rounded-full text-xs font-bold text-brand-300 whitespace-nowrap">
+                      2,020 {lang === 'mm' ? 'ကျောင်း' : 'schools'}
+                    </span>
+                    <ChevronRight size={18} className="text-white/30 flex-shrink-0" />
+                  </div>
+                </button>
+              )}
+
               {hasDirectListings && (
                 <button
                   onClick={handleDirectListings}
@@ -1558,7 +1639,7 @@ export default function DirectoryPage() {
         <div className="space-y-3">
         {/* Search input with debounce */}
         <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
           <input
             type="text"
             placeholder="လုပ်ငန်းအမည် ရှာရန်..."

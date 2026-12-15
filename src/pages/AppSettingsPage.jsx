@@ -77,6 +77,7 @@ export default function AppSettingsPage() {
       return
     }
     setSaving(true)
+    try {
     // Sequential upserts with per-key error reporting: the old
     // Promise.all() could half-save (two keys changed, one failed)
     // behind a single generic "Error" toast.
@@ -107,7 +108,13 @@ export default function AppSettingsPage() {
       .then(ok => { if (!ok) console.warn('Audit log failed for app settings save') })
     showSuccess('✓ သိမ်းပြီး')
     setJustSaved(true)
-    setSaving(false)
+    } catch (err) {
+      // v9.48: a thrown upsert used to leave Save spinning disabled.
+      console.error('Save app settings failed:', err)
+      showError('✗ သိမ်းမရပါ — ပြန်ကြိုးစားမည်')
+    } finally {
+      setSaving(false)
+    }
   }
 
   function addCity() {

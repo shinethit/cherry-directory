@@ -967,7 +967,7 @@ export default function MarketPricePage() {
       )}
 
       {toast && (
-        <div className={`fixed left-4 right-4 max-w-lg mx-auto z-[300] flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl font-myanmar text-sm ${
+        <div className={`fixed left-4 right-4 max-w-lg mx-auto z-[300] flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl font-myanmar text-sm pointer-events-none ${
           toast.type === 'ok'   ? 'bg-green-500/20 border border-green-500/40 text-green-300' :
           toast.type === 'warn' ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300' :
                                   'bg-red-500/20   border border-red-500/40   text-red-300'

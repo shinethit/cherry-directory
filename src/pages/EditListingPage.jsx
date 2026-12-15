@@ -41,6 +41,7 @@ export default function EditListingPage() {
 
   const [original, setOriginal] = useState(null)
   const [categories, setCategories] = useState([])
+  const [categoriesError, setCategoriesError] = useState(false)
   const [form, setForm] = useState(null)
   const [logoUploading, setLogoUploading] = useState(false)
   const [coverUploading, setCoverUploading] = useState(false)
@@ -65,6 +66,22 @@ export default function EditListingPage() {
   // DB keeps them until Save. Keep them here so the user can undo.
   const [removedPhotos, setRemovedPhotos] = useState([])
 
+  // v9.48: retry ONLY the category list (re-running load() would
+  // reset the form from the server and lose edits in progress).
+  async function retryCategories() {
+    setCategoriesError(false)
+    try {
+      const { data, error } = await withTimeout(
+        supabase.from('categories').select('*').eq('type', 'directory').order('sort_order'),
+        30000, 'Edit categories')
+      if (error) throw error
+      setCategories(data || [])
+    } catch (err) {
+      console.warn('Edit categories retry failed:', err)
+      setCategoriesError(true)
+    }
+  }
+
   async function load() {
     setLoadError(false)
     setNotFound(false)
@@ -81,7 +98,12 @@ export default function EditListingPage() {
         ? listingRes.value
         : { data: null, error: listingRes.reason }
       const cats = catsRes.status === 'fulfilled' ? catsRes.value.data : null
-      if (catsRes.status !== 'fulfilled') console.warn('Edit listing categories failed:', catsRes.reason)
+      // v9.48: surface the failure with a retry — the category select
+      // used to sit empty with no explanation.
+      if (catsRes.status !== 'fulfilled' || catsRes.value.error) {
+        console.warn('Edit listing categories failed:', catsRes.reason || catsRes.value.error)
+        setCategoriesError(true)
+      }
       // .single() reports "no rows" as error PGRST116 — that is
       // not-found, not a load failure (error screen + retry is wrong).
       if (listingErr?.code === 'PGRST116') { setNotFound(true); return }
@@ -456,7 +478,7 @@ export default function EditListingPage() {
         </button>
       </div>
 
-      <form id="edit-listing-form" onSubmit={handleSave} className="px-4 space-y-5 pt-4">
+      <form id="edit-listing-form" onSubmit={handleSave} noValidate className="px-4 space-y-5 pt-4">
 
         {/* v9.17 (Issue 2): a draft was restored — the user's unsaved
             typing survived the app switch. In draftMode the server load
@@ -563,11 +585,17 @@ export default function EditListingPage() {
         </Field>
         <p className="text-[10px] text-white/60 font-myanmar -mt-2">အမည် တစ်ခု (မြန်မာ သို့မဟုတ် English) ရှိရမည်</p>
         <Field label="အမျိုးအစား" required error={fieldErrors.category}>
+          {categoriesError && categories.length === 0 && (
+            <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2 mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-red-300 font-myanmar">အမျိုးအစားများ တင်မရသေးပါ</p>
+              <button type="button" onClick={retryCategories} className="text-xs text-red-200 underline font-myanmar flex-shrink-0">ပြန်ကြိုးစားမည်</button>
+            </div>
+          )}
           {/* B18: same category search as Submit — a flat list of every
               category is unusable once there are many. */}
           {categories.length > 8 && (
             <div className="relative mb-2">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
               <input
                 type="text"
                 value={catSearch}
@@ -586,8 +614,27 @@ export default function EditListingPage() {
             <option value="">— ရွေးချယ်ရန် —</option>
             {(() => {
               const q = catSearch.trim().toLowerCase()
-              const filtered = q
+              const matches = q
                 ? categories.filter(c => (c.name_mm || '').toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q))
+                : categories
+              // v9.48 (Submit parity): a sub-category match must keep
+              // its parent visible, and the current selection must
+              // never vanish while searching (it rendered blank).
+              const ancestorsOf = (cat) => {
+                const chain = []
+                let cur = cat
+                while (cur?.parent_id) {
+                  const parent = categories.find(x => x.id === cur.parent_id)
+                  if (!parent) break
+                  chain.push(parent)
+                  cur = parent
+                }
+                return chain
+              }
+              const selected = categories.find(c => c.id === form.category_id)
+              const seed = selected ? [...matches, selected] : matches
+              const filtered = q
+                ? [...new Map([...seed, ...seed.flatMap(c => ancestorsOf(c))].map(c => [c.id, c])).values()]
                 : categories
               const parents = filtered.filter(c => !c.parent_id)
               return parents.map(parent => {

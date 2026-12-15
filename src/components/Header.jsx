@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Menu, X, User, LogOut, Settings, Shield, Bell, Home, Bookmark, Trophy, MessageCircle, Calendar, Users, Search, Info, Siren, LayoutGrid, Upload, BarChart3, RefreshCw, GraduationCap } from 'lucide-react'
+import { ArrowLeft, Menu, X, User, LogOut, Settings, Shield, Bell, Home, Bookmark, Trophy, MessageCircle, Calendar, Users, Search, Info, Siren, LayoutGrid, Upload, BarChart3, RefreshCw } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useLang } from '../contexts/LangContext'
 import { useAppConfig } from '../contexts/AppConfigContext'
@@ -12,11 +12,11 @@ import { APP_VERSION } from '../lib/appVersion'
 // Main navigation pages — no back button needed
 const MAIN_NAV_PATHS = ['/', '/directory', '/community', '/calendar', '/profile']
 
-// v9.47: fallback lead items when /version.json is unreachable
+// v9.48: fallback lead items when /version.json is unreachable
 // (offline) — MUST match the 9.47 entry in the history array below
-// and version-changes.json; nationwideSchools947.test.jsx (F) asserts
+// and version-changes.json; fixes948.test.jsx (F) asserts
 // this. The bundled history is Burmese-only, so the fallback is too.
-const LEAD_FALLBACK_MY_947 = ['နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း စာမျက်နှာ အသစ် — ၂၀၂၆–၂၀၂၇ ပညာသင်နှစ် အစိုးရသင်ရိုး ခွင့်ပြုချက်ရ ကိုယ်ပိုင်ကျောင်း ၁,၇၄၇ ကျောင်းနှင့် နိုင်ငံတကာသင်ရိုး ခွင့်ပြုချက်ရ ကျောင်း ၂၆၉ ကျောင်း (စာရင်းဝင် စုစုပေါင်း ၂,၀၂၀ ကျောင်း) ကို တိုင်း/ပြည်နယ်၊ မြို့နယ်၊ ကျောင်းအဆင့် အလိုက် ရှာဖွေ စစ်ထုတ်ကြည့်နိုင်ပြီ', 'ပိတ်သိမ်းခံရသော ကျောင်း ၄ ကျောင်းစာရင်းကို သီးသန့် tab ဖြင့် ပြထားသည်', 'ကျောင်းအမည်၊ လိပ်စာ၊ မြို့နယ်ဖြင့် ရှာနိုင်ပြီး ရလဒ်အရေအတွက်လည်း ပြပေးမည်']
+const LEAD_FALLBACK_MY_948 = ["နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်းကို ပညာရေး အမျိုးအစားအောက်သို့ ပြောင်းထည့်လိုက်ပြီ — ပညာရေး ကိုဖွင့်ရင် ကျောင်းစာရင်း အတန်းကို ထိပ်ဆုံးမှာ တွေ့မည်၊ ရှာဖွေ စစ်ထုတ်တာတွေ အရင်အတိုင်းပဲ", "ဘေးဘား (sidebar)၊ မီနူးနဲ့ Community ထဲက ကျောင်းစာရင်း သီးသန့်လင့်ခ်တွေ ဖြုတ်လိုက်ပြီ", "ⓘ ရှင်းလင်းချက် အကွက်က အောက်က ခလုတ်တွေကို ပိတ်မိနေတာ ပြင်ပြီး — အကွက်ပေါ်နေလည်း အောက်က ခလုတ်တွေ နှိပ်လို့ရပြီ၊ အပြင်နှိပ်ရင် အကွက် ပိတ်သွားမည်", "Chat မှာ ပို့ရန် ခလုတ်ကို ပိတ်မိနေသော ခလုတ် ပြင်ပြီး", "အမျိုးအစားများ တင်မရရင် အကြောင်းပြပြီး ပြန်ကြိုးစားရန် ခလုတ် ပေါ်လာမည် — ဖောင် အသေဖြစ်နေတာ မရှိတော့ပါ", "လုပ်ငန်း ပြင်ဆင်တဲ့ ဖောင်မှာ Facebook/Website လိပ်စာ ပုံစံကြောင့် သိမ်းမရဘဲ တိတ်နေတာ ပြင်ပြီး", "သတင်း/အစီအစဉ် အသေးစိတ် စာမျက်နှာ ဖွင့်မရဘဲ error တက်နေတာ ပြင်ပြီး"]
 
 export default function Header() {
   const navigate = useNavigate()
@@ -129,7 +129,6 @@ export default function Header() {
     { path: '/chat', label: 'စကားပြောခန်း', icon: MessageCircle },
     { path: '/saved', label: 'သိမ်းထားသော', icon: Bookmark },
     { path: '/leaderboard', label: 'အမှတ်စာရင်း', icon: Trophy },
-    { path: '/nationwide-schools', label: 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း', icon: GraduationCap },
   ]
 
   const adminItems = [
@@ -142,12 +141,12 @@ export default function Header() {
 
   // v9.39: the modal LEADS with the new version's full log, all at
   // once — live version.json first (it is the only source that has
-  // the new entry on first run), the bundled 9.47 entry when offline.
+  // the new entry on first run), the bundled 9.48 entry when offline.
   // The history list below filters the current version out, so the
   // new log appears exactly once.
   const leadItems = lang === 'en' && liveChanges?.changesEn?.length
     ? liveChanges.changesEn
-    : liveChanges?.changesMy?.length ? liveChanges.changesMy : LEAD_FALLBACK_MY_947
+    : liveChanges?.changesMy?.length ? liveChanges.changesMy : LEAD_FALLBACK_MY_948
 
   return (
     <>
@@ -290,7 +289,7 @@ export default function Header() {
           itself after ~4 s (see useManualSync). Never a crash screen. */}
       {manualSync.status && (
         <div
-          className={`fixed right-3 z-50 rounded-full px-3 py-2 text-xs font-myanmar shadow-lg ${
+          className={`fixed right-3 z-50 rounded-full px-3 py-2 text-xs font-myanmar shadow-lg pointer-events-none ${
             manualSync.status === 'ok'
               ? 'bg-emerald-600 text-white'
               : 'bg-red-600 text-white'
@@ -451,6 +450,7 @@ export default function Header() {
                 </ul>
               </div>
               {[
+                { v: '9.48', date: '2026-12-15', items: ["နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်းကို ပညာရေး အမျိုးအစားအောက်သို့ ပြောင်းထည့်လိုက်ပြီ — ပညာရေး ကိုဖွင့်ရင် ကျောင်းစာရင်း အတန်းကို ထိပ်ဆုံးမှာ တွေ့မည်၊ ရှာဖွေ စစ်ထုတ်တာတွေ အရင်အတိုင်းပဲ", "ဘေးဘား (sidebar)၊ မီနူးနဲ့ Community ထဲက ကျောင်းစာရင်း သီးသန့်လင့်ခ်တွေ ဖြုတ်လိုက်ပြီ", "ⓘ ရှင်းလင်းချက် အကွက်က အောက်က ခလုတ်တွေကို ပိတ်မိနေတာ ပြင်ပြီး — အကွက်ပေါ်နေလည်း အောက်က ခလုတ်တွေ နှိပ်လို့ရပြီ၊ အပြင်နှိပ်ရင် အကွက် ပိတ်သွားမည်", "Chat မှာ ပို့ရန် ခလုတ်ကို ပိတ်မိနေသော ခလုတ် ပြင်ပြီး", "အမျိုးအစားများ တင်မရရင် အကြောင်းပြပြီး ပြန်ကြိုးစားရန် ခလုတ် ပေါ်လာမည် — ဖောင် အသေဖြစ်နေတာ မရှိတော့ပါ", "လုပ်ငန်း ပြင်ဆင်တဲ့ ဖောင်မှာ Facebook/Website လိပ်စာ ပုံစံကြောင့် သိမ်းမရဘဲ တိတ်နေတာ ပြင်ပြီး", "သတင်း/အစီအစဉ် အသေးစိတ် စာမျက်နှာ ဖွင့်မရဘဲ error တက်နေတာ ပြင်ပြီး"] },
                 { v: '9.47', date: '2026-12-15', items: ['နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း စာမျက်နှာ အသစ် — ၂၀၂၆–၂၀၂၇ ပညာသင်နှစ် အစိုးရသင်ရိုး ခွင့်ပြုချက်ရ ကိုယ်ပိုင်ကျောင်း ၁,၇၄၇ ကျောင်းနှင့် နိုင်ငံတကာသင်ရိုး ခွင့်ပြုချက်ရ ကျောင်း ၂၆၉ ကျောင်း (စာရင်းဝင် စုစုပေါင်း ၂,၀၂၀ ကျောင်း) ကို တိုင်း/ပြည်နယ်၊ မြို့နယ်၊ ကျောင်းအဆင့် အလိုက် ရှာဖွေ စစ်ထုတ်ကြည့်နိုင်ပြီ', 'ပိတ်သိမ်းခံရသော ကျောင်း ၄ ကျောင်းစာရင်းကို သီးသန့် tab ဖြင့် ပြထားသည်', 'ကျောင်းအမည်၊ လိပ်စာ၊ မြို့နယ်ဖြင့် ရှာနိုင်ပြီး ရလဒ်အရေအတွက်လည်း ပြပေးမည်'] },
                 { v: '9.46', date: '2026-12-14', items: ['Tablet မှာ ကော်လံ နှစ်ခု၊ Computer မျက်နှာပြင်ကြီးမှာ ကော်လံ သုံးခု ဖြစ်သွားပြီ — ဘယ်ဘက်တွင် မီနူးနှင့် အမျိုးအစားများ၊ အလယ်တွင် အကြောင်းအရာ၊ Computer မှာ ညာဘက်တွင် နောက်ထပ် အချက်အလက်များ', 'ဖုန်းမျက်နှာပြင်မှာ ကော်လံပုံစံ မပြောင်းပါ — ယခင်အတိုင်း တစ်ကော်လံ ဖြစ်မည်', 'လုပ်ငန်းအသေးစိတ် စာမျက်နှာမှာ ဆက်သွယ်ရန် ခလုတ်များ၊ ဖွင့်ချိန်နှင့် မြေပုံ ညာဘက်မှာ အမြဲ ပေါ်နေမည်', 'ပြက္ခဒိန်မှာ ရွေးထားသောရက်၏ ပွဲများနှင့် လာမည့် ပွဲများ ညာဘက်မှာ ပေါ်မည်', 'Computer မှာ အပေါ်ဘားတွင် ရှာဖွေရန် နေရာ ပါလာပြီ', 'ခေါင်းစဉ်နှင့် အမည်များကို ရွေးထားသော ဘာသာစကား တစ်မျိုးတည်းဖြင့် တစ်ကြောင်းတည်း ပြမည်', 'ရှင်းလင်းချက် အသေးများကို ⓘ ခလုတ်အောက်တွင် စုထားပြီ — နှိပ်ဖတ်နိုင်ပြီး မျက်နှာပြင် ပိုရှင်းလာမည်'] },
                 { v: '9.45', date: '2026-12-13', items: ['ပြက္ခဒိန်မှာ ဈေးနေ့ ပြနိုင်ပြီ — ရွှေညောင် → ညောင်ရွှေ → ဟိုပုံး → တောင်ကြီး → တောင်နီ ၅ ရက် အလှည့်ကျ၊ တောင်ကြီးနေ့ကို ရွှေရောင်ဖြင့် ပြသည်', 'မြန်မာရက်စွဲ ပြနိုင်ပြီ — လဆန်း/လပြည့်/လဆုတ်/လကွယ် အပါအဝင်', 'မြန်မာနိုင်ငံ ရုံးပိတ်ရက်များ ပြနိုင်ပြီ — ပိတ်ရက်ကို အနီရောင်ဖြင့် ပြသည်', 'အပေါ်က ခလုတ် သုံးခုဖြင့် တစ်ခုချင်း ဖွင့်/ပိတ် ရွေးနိုင်သည်'] },

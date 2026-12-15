@@ -11,6 +11,7 @@ import { parseCSV } from '../lib/csv'
 import { mapSm3Category } from '../lib/sm3CategoryMap.js'
 import { beginLongTask, endLongTask } from '../lib/longTask.js'
 import InfoTip from '../components/InfoTip'
+import { withTimeout } from '../lib/withTimeout'
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024 // 2MB
 
@@ -182,16 +183,24 @@ export default function BulkImportPage() {
   const [cancelled, setCancelled] = useState(false)
   const [progress, setProgress] = useState(0)
   const [categories, setCategories] = useState([])
+  const [categoriesError, setCategoriesError] = useState(false)
 
-  useEffect(() => {
-    supabase.from('categories').select('*').eq('type', 'directory').then(({ data, error }) => {
-      if (error) {
-        console.warn('Failed to load categories for import:', error)
-        return
-      }
+  // v9.48: a failed category load used to fail every import row as
+  // category-not-found with no explanation. Timeout + visible retry.
+  async function loadCategories() {
+    setCategoriesError(false)
+    try {
+      const { data, error } = await withTimeout(
+        supabase.from('categories').select('*').eq('type', 'directory'),
+        30000, 'Bulk import categories')
+      if (error) throw error
       setCategories(data || [])
-    })
-  }, [])
+    } catch (err) {
+      console.warn('Failed to load categories for import:', err)
+      setCategoriesError(true)
+    }
+  }
+  useEffect(() => { loadCategories() }, [])
 
   // v9.26: warn before leaving mid-import — a reload aborts the loop
   // part-way (the checkpoint lets it resume, but the user should know).
@@ -213,6 +222,9 @@ export default function BulkImportPage() {
 
   function handleFile(e) {
     const file = e.target.files?.[0]
+    // v9.48: reset the input so re-choosing the SAME csv after an
+    // import fires onChange again (it used to be a dead tap).
+    e.target.value = ''
     if (!file) return
     if (file.size > MAX_FILE_BYTES) {
       showError('ဖိုင် အရွယ်အစား 2MB ထက် မကျော်ရပါ')
@@ -704,8 +716,13 @@ export default function BulkImportPage() {
             <p className="text-sm font-display font-semibold text-white">CSV ဖိုင် ရွေးချယ်ပါ (အများဆုံး 2MB)</p>
           </div>
 
+          {categoriesError && categories.length === 0 && (
+            <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-3 py-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-red-300 font-myanmar">အမျိုးအစားများ တင်မရသေးပါ — Import မလုပ်ခင် ပြန်တင်ပါ</p>
+              <button type="button" onClick={loadCategories} className="text-xs text-red-200 underline font-myanmar flex-shrink-0">ပြန်ကြိုးစားမည်</button>
+            </div>
+          )}
           <label
-            onClick={() => fileRef.current?.click()}
             className="flex flex-col items-center justify-center h-28 rounded-2xl border-2 border-dashed border-white/15 hover:border-brand-400/40 cursor-pointer transition-colors"
           >
             {fileName ? (

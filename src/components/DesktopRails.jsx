@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Home, Search, Calendar, Users, User, Bookmark, PlusCircle, Shield, ChevronRight, GraduationCap } from 'lucide-react'
+import { Home, Search, Calendar, Users, User, Bookmark, PlusCircle, Shield, ChevronRight } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useLang } from '../contexts/LangContext'
 import { fetchCategories } from '../lib/prefetch'
@@ -247,7 +247,6 @@ const NAV_ITEMS = [
   { path: '/calendar', icon: Calendar, mm: 'ပြက္ခဒိန်', en: 'Calendar' },
   { path: '/profile', icon: User, mm: 'ပရိုဖိုင်', en: 'Profile' },
   { path: '/saved', icon: Bookmark, mm: 'သိမ်းထားသော', en: 'Saved' },
-  { path: '/nationwide-schools', icon: GraduationCap, mm: 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း', en: 'Nationwide Schools' },
 ]
 
 function LeftRail({ leftSlotRef }) {

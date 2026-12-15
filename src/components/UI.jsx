@@ -206,6 +206,7 @@ export function EmptyState({ icon = '🔍', title, message }) {
 export function ImageUploader({ onUpload, loading, label = 'ပုံတင်ရန်' }) {
   function handleChange(e) {
     const file = e.target.files?.[0]
+    e.target.value = '' // v9.48: same-photo re-select must fire again
     if (file) onUpload(file)
   }
   return (

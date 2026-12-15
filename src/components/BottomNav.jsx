@@ -35,8 +35,12 @@ export default function BottomNav() {
       </NavLink>
       )}
 
-      {/* Admin Floating Button */}
-      {(isAdmin || isModerator) && (
+      {/* Admin Floating Button — v9.48: hidden on /chat like the
+          Submit FAB above. It sat exactly over the chat composer's
+          send button (fixed right-4, band nav+12..nav+52; send is
+          w-9 at right-16, band nav+16..nav+52), so admin/moderator
+          accounts could not tap Send. */}
+      {(isAdmin || isModerator) && location.pathname !== '/chat' && (
         <NavLink
           to="/admin"
           aria-label="Admin Panel"

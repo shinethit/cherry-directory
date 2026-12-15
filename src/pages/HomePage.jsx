@@ -900,6 +900,19 @@ export default function HomePage() {
                 <span className="text-xl">📋</span>
                 <span className="text-[9px] text-white/50 text-center font-myanmar">{lang === 'mm' ? 'အားလုံး' : 'All'}</span>
               </button>
+              {/* v9.48: nationwide schools under Education — same entry
+                  as the Directory picker row, reachable from Home too. */}
+              {(selectedCat.name === 'Education' || selectedCat.name_mm === 'ပညာရေး') && (
+                <button
+                  data-testid="home-education-schools-tile"
+                  onClick={() => closeAndNavigate(`/directory?cat=${selectedCat.id}&schools=1`)}
+                  className="flex flex-col items-center gap-1 p-3 card-dark rounded-xl hover:bg-white/8 transition-colors"
+                >
+                  <span className="text-xl">🎓</span>
+                  <span className="text-[9px] text-white/60 text-center leading-tight font-myanmar">{lang === 'mm' ? 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း' : 'Nationwide Schools'}</span>
+                  <span className="text-[8px] text-brand-300/70">2,020</span>
+                </button>
+              )}
               {allCategories.filter(c => c.parent_id === selectedCat.id).map(sub => {
                 const subSubs = allCategories.filter(c => c.parent_id === sub.id);
                 return (

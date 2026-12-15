@@ -138,7 +138,7 @@ export default function MapEmbed({ lat, lng, name, address, zoom = 15 }) {
       ) : (
         <div
           ref={mapRef}
-          className="w-full h-52 rounded-2xl overflow-hidden border border-white/10"
+          className="relative isolate w-full h-52 rounded-2xl overflow-hidden border border-white/10"
           style={{ zIndex: 0 }}
         />
       )}

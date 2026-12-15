@@ -19,6 +19,9 @@ export function ConfirmProvider({ children }) {
   const open = useCallback((options) => {
     const opts = typeof options === 'string' ? { message: options } : options
     return new Promise((resolve) => {
+      // v9.48: a second confirm while one is open used to orphan the
+      // first caller's promise (its flow hung mid-await forever).
+      if (resolverRef.current) resolverRef.current(false)
       resolverRef.current = resolve
       setState({
         title: opts.title || 'သေချာပါသလား?',

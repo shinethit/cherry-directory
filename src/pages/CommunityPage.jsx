@@ -71,7 +71,6 @@ const GROUPS = [
       { path: '/rent',     icon: '🏠', mm: 'အိမ်/အခန်း ငှားရမ်း',   en: 'Rentals',        descMm: 'အိမ်ရှင်/အိမ်ငှား', descEn: 'Rentals & seekers' },
       { path: '/tutoring', icon: '📚', mm: 'ဆရာ/ကျောင်းသား',        en: 'Tutoring',       descMm: 'ဆရာရှာ၊ ကျောင်းသားရှာ', descEn: 'Find tutors & students' },
       { path: '/health',   icon: '🏥', mm: 'ကျန်းမာရေးဝန်ဆောင်မှု',  en: 'Health Services', descMm: 'သွေးလှူ၊ အခမဲ့ဆေးခန်း', descEn: 'Blood drives, clinics' },
-      { path: '/nationwide-schools', icon: '🎓', mm: 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း', en: 'Nationwide Schools', descMm: 'ခွင့်ပြုချက်ရ ကိုယ်ပိုင်ကျောင်းများ', descEn: 'Approved private schools' },
     ],
   },
   {

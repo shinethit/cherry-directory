@@ -141,7 +141,7 @@ export default function ResultsMap({ points, title }) {
         <div
           ref={mapRef}
           data-testid="results-map"
-          className="w-full h-60 rounded-2xl overflow-hidden border border-white/10"
+          className="relative isolate w-full h-60 rounded-2xl overflow-hidden border border-white/10"
           style={{ zIndex: 0 }}
         />
       )}

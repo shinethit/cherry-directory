@@ -123,6 +123,7 @@ function RsvpSection({ postId }) {
 export default function PostDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { lang } = useLang()
   const { user, isSuperAdmin, isAdmin, isModerator } = useAuth()
   const [post, setPost] = useState(null)
 

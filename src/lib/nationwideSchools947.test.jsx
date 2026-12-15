@@ -203,14 +203,16 @@ describe('v9.47 route / nav (public, BottomNav untouched)', () => {
     expect(shellVariantForPath('/nationwide-schools')).toBe('two')
   })
 
-  it('nav entries: Header drawer + Community services + desktop rail, GraduationCap', () => {
-    const header = read(join('components', 'Header.jsx'))
-    expect(header).toContain("{ path: '/nationwide-schools', label: 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း', icon: GraduationCap }")
-    const rails = read(join('components', 'DesktopRails.jsx'))
-    expect(rails).toContain("path: '/nationwide-schools', icon: GraduationCap")
-    const community = read(join('pages', 'CommunityPage.jsx'))
-    expect(community).toContain("path: '/nationwide-schools'")
-    expect(community).toContain('နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း')
+  it('v9.48: standalone nav entries removed; entry is the Education row', () => {
+    // User order 2026-12-15: schools live under the Education
+    // category, not as a standalone sidebar/drawer/Community link.
+    expect(read(join('components', 'Header.jsx'))).not.toContain("path: '/nationwide-schools'")
+    expect(read(join('components', 'DesktopRails.jsx'))).not.toContain("path: '/nationwide-schools'")
+    expect(read(join('pages', 'CommunityPage.jsx'))).not.toContain("path: '/nationwide-schools'")
+    const dir = read(join('pages', 'DirectoryPage.jsx'))
+    expect(dir).toContain('data-testid="education-schools-row"')
+    expect(dir).toContain("name === 'Education'")
+    expect(dir).toContain("name_mm === 'ပညာရေး'")
   })
 
   it('BottomNav still 5 items; Home tiles and global search untouched', () => {
@@ -222,12 +224,21 @@ describe('v9.47 route / nav (public, BottomNav untouched)', () => {
     expect(read(join('pages', 'SearchPage.jsx'))).not.toContain('nationwide-schools')
   })
 
-  it('dataset imported only via the lazy page path (no public json)', () => {
+  it('dataset imported only via the lazy section path (no public json)', () => {
     const lib = read(join('lib', 'nationwideSchools.js'))
     expect(lib).toContain("from '../data/nationwideSchools.data.js'")
+    const section = read(join('components', 'NationwideSchoolsSection.jsx'))
+    expect(section).toContain("from '../lib/nationwideSchools'")
+    expect(section).not.toContain('supabase')
+    // v9.48: the standalone page is a thin wrapper; DirectoryPage
+    // lazy-loads the section so the dataset stays out of its chunk.
     const page = read(join('pages', 'NationwideSchoolsPage.jsx'))
-    expect(page).toContain("from '../lib/nationwideSchools'")
-    expect(page).not.toContain('supabase')
+    expect(page).toContain('NationwideSchoolsSection')
+    expect(page).not.toContain("from '../lib/nationwideSchools'")
+    const dir = read(join('pages', 'DirectoryPage.jsx'))
+    expect(dir).toContain("import('../components/NationwideSchoolsSection')")
+    expect(dir).not.toContain("from '../lib/nationwideSchools'")
+    expect(dir).not.toContain("from '../data/nationwideSchools")
   })
 
   it('Windows backslash path normalisation (unit case)', () => {
@@ -346,7 +357,7 @@ describe('v9.47 (F) CHANGELOG — 9.47 entry, Header match, zero Admin', () => {
     expect(changes['9.47'].changesMy).toEqual(CHANGES_MY_947)
     expect(changes['9.47'].changesEn).toEqual(CHANGES_EN_947)
     const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.47')
+    expect(pkg.version).toBe('9.48')
     const header = read(join('components', 'Header.jsx'))
     expect(header).toContain("{ v: '9.47', date: '2026-12-15'")
     for (const item of CHANGES_MY_947) {
@@ -355,14 +366,11 @@ describe('v9.47 (F) CHANGELOG — 9.47 entry, Header match, zero Admin', () => {
     const entry = header.slice(header.indexOf("{ v: '9.47'"), header.indexOf("{ v: '9.46'"))
     expect(entry).not.toMatch(/Admin/i)
     expect(JSON.stringify(changes['9.47'])).not.toMatch(/Admin/i)
-    const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.47'"))
+    // v9.48 roll-forward: lead date + fallback now belong to 9.48
+    // (pinned in fixes948.test.jsx (F)); history still zero Admin.
+    const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.48'"))
     expect(lead).toContain('2026-12-15')
-    expect(header).toContain('LEAD_FALLBACK_MY_947')
-    const fallback = header.slice(header.indexOf('LEAD_FALLBACK_MY_947 = ['), header.indexOf('LEAD_FALLBACK_MY_947 = [') + 2500)
-    for (const item of CHANGES_MY_947) {
-      expect(fallback).toContain(item)
-    }
-    const history = header.slice(header.indexOf("{ v: '9.47'"), header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'))
+    const history = header.slice(header.indexOf("{ v: '9.48'"), header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'))
     expect(history).not.toMatch(/Admin/i)
   })
 })

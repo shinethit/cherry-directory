@@ -86,7 +86,10 @@ export default function EventFormPage() {
     loadCategories()
 
     if (isEdit) {
-      supabase.from('posts').select('*').eq('id', id).single().then(({ data }) => {
+      supabase.from('posts').select('*').eq('id', id).single().then(({ data, error }) => {
+        // v9.48: a failed load used to leave canEdit false and the
+        // page blank forever (no retry, no back). Say so and leave.
+        if (error) { showError('Event တင်မရသေးပါ — ပြန်ကြိုးစားမည်'); navigate('/calendar'); return }
         if (!data) { navigate('/calendar'); return }
         // Permission: admin, mod, or author
         const allowed = isAdmin || isModerator || data.author_id === user?.id
@@ -278,7 +281,7 @@ export default function EventFormPage() {
         {/* Location */}
         <Field label="တည်နေရာ">
           <div className="relative">
-            <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <MapPin size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
             <input
               type="text"
               value={form.event_location}

@@ -404,7 +404,7 @@ export function HelpPage() {
   return (
     <InfoLayout title="How to Use" titleMm="သုံးစွဲနည်းလမ်းညွှန်">
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
         <input
           type="text"
           placeholder="အကူအညီ ရှာမယ်... (ဥပမာ လုပ်ငန်း၊ ဈေးနှုန်း)"
