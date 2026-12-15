@@ -395,12 +395,12 @@ describe('v9.46 page slot wiring', () => {
   })
 })
 
-// v9.46 (F) CHANGELOG — current-version pins (moved here from
-// CalendarPage945.test.jsx (F) by the roll-forward pattern): the
-// 9.46 entry in version-changes.json matches the Header.jsx history
-// entry (Burmese), zero Admin, the offline fallback leads with the
-// same items, the modal lead date is current, and the whole public
-// history carries no Admin wording.
+// v9.46 (F) CHANGELOG — the 9.46 entry in version-changes.json
+// matches the Header.jsx history entry (Burmese), zero Admin.
+// v9.47 ROLL-FORWARD: the current-version pins (pkg.version, the
+// modal lead date, LEAD_FALLBACK_MY_947, whole-history Admin scrub)
+// now live in nationwideSchools947.test.jsx (F) for 9.47 — this
+// block keeps only the historical 9.46 entry pin.
 const CHANGES_MY_946 = [
   'Tablet မှာ ကော်လံ နှစ်ခု၊ Computer မျက်နှာပြင်ကြီးမှာ ကော်လံ သုံးခု ဖြစ်သွားပြီ — ဘယ်ဘက်တွင် မီနူးနှင့် အမျိုးအစားများ၊ အလယ်တွင် အကြောင်းအရာ၊ Computer မှာ ညာဘက်တွင် နောက်ထပ် အချက်အလက်များ',
   'ဖုန်းမျက်နှာပြင်မှာ ကော်လံပုံစံ မပြောင်းပါ — ယခင်အတိုင်း တစ်ကော်လံ ဖြစ်မည်',
@@ -427,8 +427,6 @@ describe('v9.46 (F) CHANGELOG — 9.46 entry, Header match, zero Admin', () => {
     expect(changes['9.46']).toBeTruthy()
     expect(changes['9.46'].changesMy).toEqual(CHANGES_MY_946)
     expect(changes['9.46'].changesEn).toEqual(CHANGES_EN_946)
-    const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.46')
     const header = read('components/Header.jsx')
     expect(header).toContain("{ v: '9.46', date: '2026-12-14'")
     for (const item of CHANGES_MY_946) {
@@ -437,14 +435,5 @@ describe('v9.46 (F) CHANGELOG — 9.46 entry, Header match, zero Admin', () => {
     const entry = header.slice(header.indexOf("{ v: '9.46'"), header.indexOf("{ v: '9.45'"))
     expect(entry).not.toMatch(/Admin/i)
     expect(JSON.stringify(changes['9.46'])).not.toMatch(/Admin/i)
-    const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.46'"))
-    expect(lead).toContain('2026-12-14')
-    expect(header).toContain('LEAD_FALLBACK_MY_946')
-    const fallback = header.slice(header.indexOf('LEAD_FALLBACK_MY_946 = ['), header.indexOf('LEAD_FALLBACK_MY_946 = [') + 2500)
-    for (const item of CHANGES_MY_946) {
-      expect(fallback).toContain(item)
-    }
-    const history = header.slice(header.indexOf("{ v: '9.46'"), header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'))
-    expect(history).not.toMatch(/Admin/i)
   })
 })

@@ -84,32 +84,24 @@ const CHANGES_EN_939 = [
   'Listing cards render faster — long lists scroll more smoothly',
 ]
 
-// v9.46 ROLL-FORWARD: tests (F1)/(F2) pin the modal MECHANISM, not a
+// v9.47 ROLL-FORWARD: tests (F1)/(F2) pin the modal MECHANISM, not a
 // frozen version — the prompt only fires when the server version is
-// NEWER than the running APP_VERSION (now 9.46), and the post-update
+// NEWER than the running APP_VERSION (now 9.47), and the post-update
 // modal leads with the CURRENT version's log. So F1/F2 carry the
-// current (9.46) log: serverVersion '9.47' in F1 (a newer version
-// carrying the 9.46 log) and version.json '9.46' in F2. The 9.39 log
+// current (9.47) log: serverVersion '9.48' in F1 (a newer version
+// carrying the 9.47 log) and version.json '9.47' in F2. The 9.39 log
 // itself is still pinned by (F3) below and by version-changes.json.
-// The SAME strings live in version-changes.json (9.46) and in the
-// Header.jsx 9.46 entry (Burmese).
-const CHANGES_MY_946 = [
-  'Tablet မှာ ကော်လံ နှစ်ခု၊ Computer မျက်နှာပြင်ကြီးမှာ ကော်လံ သုံးခု ဖြစ်သွားပြီ — ဘယ်ဘက်တွင် မီနူးနှင့် အမျိုးအစားများ၊ အလယ်တွင် အကြောင်းအရာ၊ Computer မှာ ညာဘက်တွင် နောက်ထပ် အချက်အလက်များ',
-  'ဖုန်းမျက်နှာပြင်မှာ ကော်လံပုံစံ မပြောင်းပါ — ယခင်အတိုင်း တစ်ကော်လံ ဖြစ်မည်',
-  'လုပ်ငန်းအသေးစိတ် စာမျက်နှာမှာ ဆက်သွယ်ရန် ခလုတ်များ၊ ဖွင့်ချိန်နှင့် မြေပုံ ညာဘက်မှာ အမြဲ ပေါ်နေမည်',
-  'ပြက္ခဒိန်မှာ ရွေးထားသောရက်၏ ပွဲများနှင့် လာမည့် ပွဲများ ညာဘက်မှာ ပေါ်မည်',
-  'Computer မှာ အပေါ်ဘားတွင် ရှာဖွေရန် နေရာ ပါလာပြီ',
-  'ခေါင်းစဉ်နှင့် အမည်များကို ရွေးထားသော ဘာသာစကား တစ်မျိုးတည်းဖြင့် တစ်ကြောင်းတည်း ပြမည်',
-  'ရှင်းလင်းချက် အသေးများကို ⓘ ခလုတ်အောက်တွင် စုထားပြီ — နှိပ်ဖတ်နိုင်ပြီး မျက်နှာပြင် ပိုရှင်းလာမည်',
+// The SAME strings live in version-changes.json (9.47) and in the
+// Header.jsx 9.47 entry (Burmese).
+const CHANGES_MY_947 = [
+  'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း စာမျက်နှာ အသစ် — ၂၀၂၆–၂၀၂၇ ပညာသင်နှစ် အစိုးရသင်ရိုး ခွင့်ပြုချက်ရ ကိုယ်ပိုင်ကျောင်း ၁,၇၄၇ ကျောင်းနှင့် နိုင်ငံတကာသင်ရိုး ခွင့်ပြုချက်ရ ကျောင်း ၂၆၉ ကျောင်း (စာရင်းဝင် စုစုပေါင်း ၂,၀၂၀ ကျောင်း) ကို တိုင်း/ပြည်နယ်၊ မြို့နယ်၊ ကျောင်းအဆင့် အလိုက် ရှာဖွေ စစ်ထုတ်ကြည့်နိုင်ပြီ',
+  'ပိတ်သိမ်းခံရသော ကျောင်း ၄ ကျောင်းစာရင်းကို သီးသန့် tab ဖြင့် ပြထားသည်',
+  'ကျောင်းအမည်၊ လိပ်စာ၊ မြို့နယ်ဖြင့် ရှာနိုင်ပြီး ရလဒ်အရေအတွက်လည်း ပြပေးမည်',
 ]
-const CHANGES_EN_946 = [
-  'On tablet screens the app now uses two columns, and on computer screens three columns — menu and categories on the left, content in the middle, extra information on the right on computer',
-  'The phone layout is unchanged — still a single column as before',
-  'On a business page, the contact buttons, opening hours and map stay visible on the right',
-  'On the calendar, the selected day and upcoming events appear on the right',
-  'On computer screens there is now a search box in the top bar',
-  'Headings and names now show on one line in the language you chose',
-  'Small explanations are collected under the ⓘ button — tap to read them, screens are cleaner',
+const CHANGES_EN_947 = [
+  'New Nationwide Schools page — browse 1,747 approved national-curriculum and 269 approved international-curriculum private schools for 2026–2027 (2,020 listed in total) by region/state, township and school level',
+  'The 4 closed schools are shown in their own separate tab',
+  'Search by school name, address or township, with the result count shown',
 ]
 const CHANGES_MY_940 = [
   'Category အသစ် ထည့်လိုက်တာနဲ့ ပင်မစာမျက်နှာနဲ့ Directory မှာ ချက်ချင်း ပေါ်ပြီ — ၅ မိနစ် စောင့်စရာ မလိုတော့ပါ',
@@ -495,30 +487,30 @@ describe('v9.39 (E) COLD ENTRY still chains normally to completion', () => {
 
 describe('v9.39 (F) MODAL — full new-version change log, all bullets, from version.json', () => {
   it('(F1) UpdatePrompt renders the full new-version log under the heading', async () => {
-    swMock.serverVersion = '9.47'
-    swMock.serverChanges = { changesMy: CHANGES_MY_946, changesEn: CHANGES_EN_946 }
+    swMock.serverVersion = '9.48'
+    swMock.serverChanges = { changesMy: CHANGES_MY_947, changesEn: CHANGES_EN_947 }
     render(<UpdatePrompt />)
     await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 5000 })
-    for (const item of CHANGES_MY_946) {
+    for (const item of CHANGES_MY_947) {
       expect(screen.getByText(item)).toBeTruthy()
     }
     // Reload + dismiss behaviour is unchanged.
     expect(screen.getByText('ပြန်ဖွင့်မည်')).toBeTruthy()
   }, 20000)
 
-  it('(F2) post-update modal leads with the 9.46 log from live version.json and says "Version 9.46"', async () => {
+  it('(F2) post-update modal leads with the 9.47 log from live version.json and says "Version 9.47"', async () => {
     window.localStorage.setItem('cherry_onboarding_done', '1')
     window.localStorage.removeItem('cherry_last_seen_version')
     const fetchMock = vi.fn(async () => ({
       ok: true,
-      json: async () => ({ version: '9.46', changesMy: CHANGES_MY_946, changesEn: CHANGES_EN_946 }),
+      json: async () => ({ version: '9.47', changesMy: CHANGES_MY_947, changesEn: CHANGES_EN_947 }),
     }))
     vi.stubGlobal('fetch', fetchMock)
     try {
       renderHeader()
       await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 8000 })
-      expect(screen.getByText('Version 9.46')).toBeTruthy()
-      for (const item of CHANGES_MY_946) {
+      expect(screen.getByText('Version 9.47')).toBeTruthy()
+      for (const item of CHANGES_MY_947) {
         expect(screen.getByText(item)).toBeTruthy()
       }
       expect(fetchMock).toHaveBeenCalled()

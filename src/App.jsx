@@ -104,6 +104,7 @@ const TutoringPage        = lazyWithRetry(() => import('./pages/TutoringPage'))
 const AdminReportsPage    = lazyWithRetry(() => import('./pages/AdminReportsPage'))
 const VisitorsPage       = lazyWithRetry(() => import('./pages/VisitorsPage'))
 const FuelPage            = lazyWithRetry(() => import('./pages/FuelPage'))
+const NationwideSchoolsPage = lazyWithRetry(() => import('./pages/NationwideSchoolsPage'))
 
 // ── Named exports — wrapped ──────────────────────────────────
 const AboutPage           = lazyWithRetry(() => import('./pages/InfoPages').then(m => ({ default: m.AboutPage })))
@@ -379,6 +380,7 @@ function AppRoutes() {
           <Route path="/tutoring" element={<TutoringPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/history/:id" element={<HistoryDetailPage />} />
+          <Route path="/nationwide-schools" element={<NationwideSchoolsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/profile/:id" element={<ProfilePage />} />
           <Route path="/login" element={<LoginPage />} />
