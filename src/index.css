@@ -567,3 +567,103 @@ html {
 .font-myanmar {
   line-height: 1.8 !important;
 }
+
+/* ============================================================
+   v9.46 BIG-SCREEN COLUMNS (Facebook-style idea, Directory skin)
+   Phone (<768) is untouched: .shell946 is a plain block, rails are
+   display:none via Tailwind hidden/md:block/lg:block, and every
+   rule below lives inside a min-width media query.
+   768–1023: left rail 220 + centre minmax(0,760).
+   >=1024:   left 240 + centre minmax(0,680) [+ right 320 on
+             three-column routes], gap 20, container max 1320.
+   >=1440:   rails 260/340, centre minmax(0,700), gap 24; the
+             container widens to 1388 (=260+700+340+2*24+2*20)
+             so the centre really is 700 and never shrinks when
+             crossing 1440 (at 1320 it would compress to 632).
+   One page scroll: rails are sticky with their own scroll; the
+   html/body overflow-x: clip contract above is NOT touched.
+   ============================================================ */
+@media (min-width: 768px) {
+  /* BottomNav + FABs are hidden >=768 (the left rail carries nav,
+     submit and the admin entry), so every offset derived from
+     --nav-h re-derives to zero: chat composer sits at the window
+     bottom, banners/toasts clear it by their own +5rem. */
+  :root { --nav-h: 0px; }
+
+  .shell946 {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 760px);
+    gap: 20px;
+    justify-content: center;
+    align-items: start;
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 20px;
+    padding-top: 16px;
+  }
+  .shell946[data-variant="wide"] {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  /* Chat height is calc(100dvh - header) once --nav-h is 0; the
+     shell top padding would push the composer below the fold. */
+  .shell946[data-chat="true"] { padding-top: 0; }
+  .rail946 {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    max-height: calc(100dvh - var(--header-h) - 32px);
+    overflow-y: auto;
+    min-width: 0;
+    /* Own scroll, hidden scrollbar (fixes925 pins no scrollbar-hide
+       utility usage outside its index.css definition). */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .rail946::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 1024px) {
+  .shell946 {
+    grid-template-columns: 240px minmax(0, 680px);
+  }
+  .shell946[data-variant="three"] {
+    grid-template-columns: 240px minmax(0, 680px) 320px;
+  }
+  .shell946[data-variant="wide"] {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+@media (min-width: 1440px) {
+  .shell946 {
+    grid-template-columns: 260px minmax(0, 700px);
+    gap: 24px;
+    max-width: 1388px;
+  }
+  .shell946[data-variant="three"] {
+    grid-template-columns: 260px minmax(0, 700px) 340px;
+  }
+  .shell946[data-variant="wide"] {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+}
+
+/* Light mode: rails reuse .card-dark (restyled above); the only
+   rail surfaces the light layer does not already cover are the
+   white/5 hover/chip fills inside the rails. */
+/* The light layer paints every <nav> white (BottomNav rule); the
+   left rail is a <nav> of cards and must stay transparent. */
+html:not(.dark) nav.rail946 {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+html:not(.dark) .rail946 .bg-white\/5 {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+html:not(.dark) .rail946 .hover\:bg-white\/5:hover {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
+/* Light mode: the active rail link (brand-200 text on brand-600/30)
+   is near-invisible on the light rail card — darken text + fill. */
+html:not(.dark) .rail946 a[aria-current="page"] {
+  color: #63008c !important;
+  background-color: rgba(124, 0, 176, 0.14) !important;
+}

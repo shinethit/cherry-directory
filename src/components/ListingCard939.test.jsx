@@ -20,6 +20,10 @@ const { getOptimizedUrlMock } = vi.hoisted(() => ({
   getOptimizedUrlMock: vi.fn((url) => `https://img.test/${url}`),
 }))
 
+vi.mock('../contexts/LangContext', () => ({
+  useLang: () => ({ lang: 'mm', toggleLang: () => {}, t: (k) => k }),
+}))
+
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ isLoggedIn: false }),
 }))
@@ -55,7 +59,7 @@ function Parent() {
   return (
     <>
       <button onClick={() => setTick((t) => t + 1)}>bump {tick}</button>
-      <button onClick={() => setListing({ ...listing, name: 'Changed Name' })}>change</button>
+      <button onClick={() => setListing({ ...listing, name: 'Changed Name', name_mm: 'Changed Name' })}>change</button>
       <ListingCard listing={listing} bookmarked={false} />
     </>
   )

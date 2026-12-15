@@ -9,6 +9,9 @@ import { useIsBookmarked, useAddBookmark, useRemoveBookmark } from '../hooks/use
 import { showError } from '../lib/toast'
 import { formatMyanmarDate } from '../lib/myanmarDate'
 import { withTimeout } from '../lib/withTimeout'
+import { useLang } from '../contexts/LangContext'
+import { displayName } from '../lib/displayName'
+import InfoTip from './InfoTip'
 
 // ── Stars ────────────────────────────────────────────────────
 export function StarRating({ rating = 0, size = 14 }) {
@@ -34,6 +37,7 @@ export function Skeleton({ className = '' }) {
 // `bookmarked` (a boolean from a Set lookup) — no inline object or
 // function props that would defeat the shallow comparison.
 export const ListingCard = memo(function ListingCard({ listing, compact = false, bookmarked: bookmarkedProp }) {
+  const { lang } = useLang()
   const location = useLocation()
   const navigate = useNavigate()
   const { isLoggedIn } = useAuth()
@@ -80,13 +84,10 @@ export const ListingCard = memo(function ListingCard({ listing, compact = false,
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="font-display font-semibold text-sm text-white truncate font-myanmar">
-                {listing.name_mm || listing.name}
+                {displayName(listing, lang)}
               </h3>
               {listing.is_verified && <VerificationBadge verifyType={listing.verify_type} communityVotes={listing.community_votes} small />}
             </div>
-            {listing.name_mm && listing.name && listing.name_mm !== listing.name && (
-              <p className="text-[10px] text-white/60 truncate">{listing.name}</p>
-            )}
           </div>
           <button onClick={toggleBookmark} disabled={bookmarkPending} className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-white/30 hover:text-gold-400 transition-colors flex-shrink-0 disabled:opacity-50" aria-label="သိမ်းမည်">
             {bookmarked ? <BookmarkCheck size={18} className="text-gold-400" /> : <Bookmark size={18} />}
@@ -100,7 +101,7 @@ export const ListingCard = memo(function ListingCard({ listing, compact = false,
               <span className="text-[10px] text-white/60">({listing.rating_count})</span>
             </div>
           )}
-          <span className="badge bg-brand-700/60 text-brand-200 text-[9px]">{listing.category?.name_mm || listing.category?.name}</span>
+          <span className="badge bg-brand-700/60 text-brand-200 text-[9px]">{listing.category ? displayName(listing.category, lang) : ''}</span>
           {listing.is_featured && <span className="badge bg-gold-500/20 text-gold-400 text-[9px]">⭐ Featured</span>}
           {listing.business_type === 'service' && <span className="badge bg-blue-500/15 text-blue-300 text-[9px]">🛠 ဝန်ဆောင်မှု</span>}
           {listing.business_type === 'home' && <span className="badge bg-green-500/15 text-green-300 text-[9px]">🏠 Home-based</span>}
@@ -119,6 +120,7 @@ export const ListingCard = memo(function ListingCard({ listing, compact = false,
 
 // ── Post Card ─────────────────────────────────────────────────
 export function PostCard({ post, bookmarked: bookmarkedProp }) {
+  const { lang } = useLang()
   const navigate = useNavigate()
   const { isLoggedIn } = useAuth()
   // UI4 (v9.20): batched bookmark state from the list when given, else
@@ -144,7 +146,7 @@ export function PostCard({ post, bookmarked: bookmarkedProp }) {
           <span className={`badge ${typeColor}`}>{typeLabel}</span>
           {post.is_pinned && <span className="badge bg-gold-500/20 text-gold-400">📌 ထင်ရှားထားသော</span>}
         </div>
-        <h3 className="font-display font-semibold text-sm text-white line-clamp-2 leading-snug font-myanmar">{post.title_mm || post.title}</h3>
+        <h3 className="font-display font-semibold text-sm text-white line-clamp-2 leading-snug font-myanmar">{lang === 'mm' ? (post.title_mm || post.title) : (post.title || post.title_mm)}</h3>
         {post.excerpt && <p className="text-[11px] text-white/50 mt-1.5 line-clamp-2 font-myanmar">{post.excerpt}</p>}
         <div className="flex items-center justify-between mt-3 text-white/60 text-[10px]">
           <span>{post.author?.full_name || 'Admin'}</span>
@@ -175,11 +177,12 @@ export function PostCard({ post, bookmarked: bookmarkedProp }) {
 
 // ── Section Header ────────────────────────────────────────────
 export function SectionHeader({ title, subtitle, action, onAction }) {
+  const { lang } = useLang()
   return (
     <div className="flex items-end justify-between px-4 mb-3">
-      <div>
+      <div className="flex items-center gap-1">
         <h2 className="font-display font-bold text-base text-white">{title}</h2>
-        {subtitle && <p className="text-[11px] text-white/60 mt-0.5">{subtitle}</p>}
+        {subtitle && <InfoTip text={subtitle} lang={lang} />}
       </div>
       {action && (
         <button onClick={onAction} className="text-brand-300 text-xs font-semibold hover:text-brand-200 transition-colors">{action} →</button>

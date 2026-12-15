@@ -20,16 +20,17 @@ import { yangonToday, formatMyanmarDate, formatMyanmarDateTime } from '../lib/my
 import { toCSV } from '../lib/csv'
 import { formatPeakHour, devicePercentages } from '../lib/visitTracking'
 import { validatePhone, validateUrl } from '../lib/validation'
+import InfoTip from '../components/InfoTip'
 
 const PRESET_LINKS = [
   { url: '', label: '-- App ထဲရှိ စာမျက်နှာတစ်ခုကို ရွေးပါ --' },
-  { url: '/prices', label: '🛒 ဈေးနှုန်းဘုတ် (Market Prices)', icon: '🛒', title: 'Market Prices', title_mm: 'ဈေးနှုန်းဘုတ်', subtitle: 'Market Prices', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
-  { url: '/chat', label: '💬 Public Chat (ပြောဆိုရေး)', icon: '💬', title: 'Public Chat', title_mm: 'Public Chat', subtitle: 'ပြောဆိုရေး', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
-  { url: '/submit', label: '➕ လုပ်ငန်းထည့်မည် (Submit Listing)', icon: '➕', title: 'Submit Listing', title_mm: 'လုပ်ငန်းထည့်မည်', subtitle: 'Submit Listing', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
-  { url: '/emergency', label: '🆘 အရေးပေါ် (Emergency)', icon: '🆘', title: 'Emergency', title_mm: 'အရေးပေါ်', subtitle: 'Emergency', css: 'bg-gradient-to-br from-red-600/25 to-red-700/10 border border-red-500/30 text-white hover:border-red-500/50' },
-  { url: '/fuel', label: '⛽ ဓာတ်ဆီဆိုင်များ (Fuel Stations)', icon: '⛽', title: 'Fuel Stations', title_mm: 'ဓာတ်ဆီဆိုင်များ', subtitle: 'ဓာတ်ဆီဆိုင်များ', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
-  { url: '/news', label: '📰 သတင်းနှင့် ဖြစ်ရပ်များ (News & Events)', icon: '📰', title: 'News & Events', title_mm: 'သတင်းများ', subtitle: 'နောက်ဆုံးရသတင်း', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
-  { url: 'custom', label: '🔗 အခြားလင့်ခ် ကိုယ်တိုင်ထည့်မည် (Custom URL)' }
+  { url: '/prices', label: '🛒 ဈေးနှုန်းဘုတ်', icon: '🛒', title: 'Market Prices', title_mm: 'ဈေးနှုန်းဘုတ်', subtitle: '', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
+  { url: '/chat', label: '💬 ပြောဆိုရေး', icon: '💬', title: 'Public Chat', title_mm: 'ပြောဆိုရေး', subtitle: '', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
+  { url: '/submit', label: '➕ လုပ်ငန်းထည့်မည်', icon: '➕', title: 'Submit Listing', title_mm: 'လုပ်ငန်းထည့်မည်', subtitle: '', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
+  { url: '/emergency', label: '🆘 အရေးပေါ်', icon: '🆘', title: 'Emergency', title_mm: 'အရေးပေါ်', subtitle: '', css: 'bg-gradient-to-br from-red-600/25 to-red-700/10 border border-red-500/30 text-white hover:border-red-500/50' },
+  { url: '/fuel', label: '⛽ ဓာတ်ဆီဆိုင်များ', icon: '⛽', title: 'Fuel Stations', title_mm: 'ဓာတ်ဆီဆိုင်များ', subtitle: '', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
+  { url: '/news', label: '📰 သတင်းနှင့် ဖြစ်ရပ်များ', icon: '📰', title: 'News & Events', title_mm: 'သတင်းများ', subtitle: '', css: 'bg-white/5 border-white/10 text-white hover:bg-white/8' },
+  { url: 'custom', label: '🔗 အခြားလင့်ခ် ကိုယ်တိုင်ထည့်မည်' }
 ]
 
 export default function AdminPage() {
@@ -1096,7 +1097,7 @@ export default function AdminPage() {
 
       {tab === 'data' && (
         <div className="px-4 space-y-6 animate-fade-in">
-          <p className="text-xs text-white/50 font-myanmar">Admin သာ ကြည့်နိုင်သည် — လုပ်ငန်း / User / လာကြည့်သူ ဒေတာကို CSV အဖြစ် ယူလို့ရသည် (Excel မှာ ဖွင့်လို့ရ)</p>
+          <div className="flex justify-end"><InfoTip text="Admin သာ ကြည့်နိုင်သည် — လုပ်ငန်း / User / လာကြည့်သူ ဒေတာကို CSV အဖြစ် ယူလို့ရသည် (Excel မှာ ဖွင့်လို့ရ)" /></div>
 
           {/* Visitor stats (v9.16) — same get_visit_stats RPC as /visitors */}
           <div>
@@ -1136,7 +1137,7 @@ export default function AdminPage() {
             <button onClick={exportListingsCSV} disabled={dataLoading || exportBusy !== null} className="w-full px-3 py-2.5 bg-blue-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
               <Download size={14} /> {exportBusy === 'listings' ? '...' : 'Listings CSV ဒေါင်းလုတ်'}
             </button>
-            <p className="text-[10px] text-white/40 mt-1.5 font-myanmar">အခြေအနေ အားလုံး (Approved / Pending / Suspended) ပါဝင်သည်</p>
+            <div className="mt-1.5 flex justify-end"><InfoTip text="အခြေအနေ အားလုံး (Approved / Pending / Suspended) ပါဝင်သည်" /></div>
           </div>
 
           {/* Users export */}
@@ -1145,7 +1146,7 @@ export default function AdminPage() {
             <button onClick={exportUsersCSV} disabled={dataLoading || exportBusy !== null} className="w-full px-3 py-2.5 bg-pink-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
               <Download size={14} /> {exportBusy === 'users' ? '...' : 'Users CSV ဒေါင်းလုတ်'}
             </button>
-            <p className="text-[10px] text-white/40 mt-1.5 font-myanmar">နာမည် / Role / ဖုန်း / စတင်သည့်ရက် — Admin သာ ကြည့်နိုင်သည်</p>
+            <div className="mt-1.5 flex justify-end"><InfoTip text="နာမည် / Role / ဖုန်း / စတင်သည့်ရက် — Admin သာ ကြည့်နိုင်သည်" /></div>
           </div>
         </div>
       )}
@@ -1296,7 +1297,7 @@ export default function AdminPage() {
             <h3 className="text-sm font-bold text-white mb-2">{editingLink ? '✏️ Edit Link' : '➕ Add New Link'}</h3>
             
             <div className="mb-3">
-              <label className="text-[10px] text-white/50 mb-1.5 block font-myanmar">အမြန်ရွေးချယ်ရန် (Template)</label>
+              <label className="text-[10px] text-white/50 mb-1.5 block font-myanmar">အမြန်ရွေးချယ်ရန်</label>
               <select 
                 onChange={(e) => {
                   const val = e.target.value;
@@ -1388,7 +1389,7 @@ export default function AdminPage() {
 
       {tab === 'audit' && (
         <div className="px-4 space-y-3 animate-fade-in">
-          <p className="text-xs text-white/50 font-myanmar">Admin / Moderator လုပ်ဆောင်ချက်များ၏ မှတ်တမ်း — အတည်ပြုခြင်း၊ ဖျက်ခြင်း၊ ပြင်ဆင်ခြင်း စသည်</p>
+          <div className="flex justify-end"><InfoTip text="Admin / Moderator လုပ်ဆောင်ချက်များ၏ မှတ်တမ်း — အတည်ပြုခြင်း၊ ဖျက်ခြင်း၊ ပြင်ဆင်ခြင်း စသည်" /></div>
           {auditTarget && (
             <div className="card-dark rounded-2xl p-3 flex items-center justify-between gap-2">
               <p className="text-xs text-white/70 font-myanmar">ဒီမှတ်တမ်းအတွက်သာ ပြနေသည်</p>

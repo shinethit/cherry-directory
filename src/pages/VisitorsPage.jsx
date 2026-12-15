@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import InfoTip from '../components/InfoTip'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye } from 'lucide-react'
 import { useLang } from '../contexts/LangContext'
@@ -82,9 +83,7 @@ export default function VisitorsPage() {
             <Eye size={18} className="text-brand-400" />
             {lang === 'mm' ? 'လာကြည့်သူများ' : 'Visitors'}
           </h1>
-          <p className="text-[10px] text-white/50 font-myanmar">
-            {lang === 'mm' ? 'Data အစစ် — အရေအတွက်သာ (ကိုယ်ရေးအချက်အလက် မပါ)' : 'Real data — counts only (no personal data)'}
-          </p>
+          <InfoTip lang={lang} text={lang === 'mm' ? 'Data အစစ် — အရေအတွက်သာ (ကိုယ်ရေးအချက်အလက် မပါ)' : 'Real data — counts only (no personal data)'} />
         </div>
       </div>
 

@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { handleLockPoison } from '../lib/supabase'
 import { withTimeout } from '../lib/withTimeout'
 import { goBackOrHome as goBackOrHomeNav } from '../lib/navigation'
+import InfoTip from '../components/InfoTip'
 
 // Raw Supabase (English) auth errors → honest Burmese. Unknown messages fall back to raw.
 const AUTH_ERROR_MM = [
@@ -163,7 +164,7 @@ export default function LoginPage() {
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-white/60 text-center mb-6 font-myanmar">Admin/Moderator role ကို Signup ပြီးနောက် Administrator မှ ပေးမည်</p>
+        <div className="flex justify-center mb-6"><InfoTip text="Admin/Moderator role ကို Signup ပြီးနောက် Administrator မှ ပေးမည်" /></div>
 
         {/* Toggle */}
         <div className="flex bg-white/5 rounded-2xl p-1 mb-6">
@@ -182,7 +183,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs text-white/50 mb-1.5 font-myanmar">နာမည် (မြန်မာ/English)</label>
+              <label className="flex items-center gap-1 text-xs text-white/50 mb-1.5 font-myanmar">နာမည်<InfoTip text="မြန်မာလိုဖြစ်စေ English လိုဖြစ်စေ ရေးနိုင်သည်" /></label>
               <input
                 type="text"
                 value={fullName}

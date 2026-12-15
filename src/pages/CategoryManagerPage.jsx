@@ -7,7 +7,8 @@ import { useAuth } from '../contexts/AuthContext'
 import { useSEO } from '../hooks/useSEO'
 import { useAuditLog } from '../hooks/useAuditLog'
 import { showError, showSuccess } from '../lib/toast'
-import IconPicker from '../components/IconPicker'   // ← IconPicker ထည့်ထားပါ
+import IconPicker from '../components/IconPicker'
+import InfoTip from '../components/InfoTip'   // ← IconPicker ထည့်ထားပါ
 import { confirmDialog } from '../lib/confirmDialog'
 import { withTimeout } from '../lib/withTimeout'
 import { myanmarVariants } from '../lib/myanmarSearch'
@@ -691,12 +692,10 @@ export default function CategoryManagerPage() {
         )}
       </div>
 
-      <div className="mx-4 mt-6 card-dark rounded-2xl p-4">
-        <p className="text-[10px] text-white/60 font-myanmar leading-relaxed">
-          💡 {lang === 'mm'
-            ? '+ ကို နှိပ်ရင် Sub-category ထည့်နိုင် • Eye icon နှိပ်ရင် ဖျောက်/ပြနိုင် • Sort Order နည်းလေ အပေါ်ရောက်လေ'
-            : 'Tap + to add sub-categories • Eye = show/hide • Lower sort order = higher position'}
-        </p>
+      <div className="mx-4 mt-6 flex justify-end">
+        <InfoTip lang={lang} text={lang === 'mm'
+          ? '+ ကို နှိပ်ရင် Sub-category ထည့်နိုင် • Eye icon နှိပ်ရင် ဖျောက်/ပြနိုင် • Sort Order နည်းလေ အပေါ်ရောက်လေ'
+          : 'Tap + to add sub-categories • Eye = show/hide • Lower sort order = higher position'} />
       </div>
 
       {formData !== null && (

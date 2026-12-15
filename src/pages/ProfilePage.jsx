@@ -12,6 +12,7 @@ import { uploadImage, getOptimizedUrl } from '../lib/cloudinary'
 import { supabase } from '../lib/supabase'
 import { withTimeout } from '../lib/withTimeout'
 import { showError } from '../lib/toast'
+import InfoTip from '../components/InfoTip'
 import OfflineCachePanel from '../components/OfflineCachePanel'
 import TierBadge from '../components/TierBadge'
 
@@ -342,7 +343,7 @@ export default function ProfilePage() {
         {/* Avatar tap target is the 80px photo itself (F16) — the note
             below states the 2MB limit the upload check enforces. */}
         {!isOther && !editing && (
-          <p className="text-[10px] text-white/60 font-myanmar">Avatar ပြောင်းရန် ပုံကို နှိပ်ပါ · ပုံ အများဆုံး 2MB</p>
+          <InfoTip lang={lang} text={lang === 'mm' ? 'Avatar ပြောင်းရန် ပုံကို နှိပ်ပါ · ပုံ အများဆုံး 2MB' : 'Tap the photo to change your avatar · Max 2MB'} />
         )}
 
         {editing ? (
@@ -352,8 +353,9 @@ export default function ProfilePage() {
               <input type="text" value={name} onChange={e => setName(e.target.value)} className="input-dark" />
             </div>
             <div>
-              <label className="block text-[10px] text-white/60 mb-1">
-                Nickname <span className="text-white/60 font-normal">(optional · shown as @name)</span>
+              <label className="flex items-center gap-1 text-[10px] text-white/60 mb-1">
+                Nickname
+                <InfoTip lang={lang} text={lang === 'mm' ? 'မဖြစ်မနေ မဟုတ်ပါ · @name အဖြစ် ပြမည်။ စာလုံး၊ ဂဏန်း၊ underscore (_) သာ — ၃ မှ ၂၀ လုံးအထိ။' : 'Optional · shown as @name. Letters, numbers and underscore (_) only — 3 to 20 characters.'} />
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60 text-sm">@</span>
@@ -367,7 +369,6 @@ export default function ProfilePage() {
                 />
               </div>
               {nickError && <p className="text-[10px] text-red-400 mt-1">{nickError}</p>}
-              <p className="text-[9px] text-white/60 mt-1">စာလုံး၊ ဂဏန်း၊ underscore (_) သာ — ၃ မှ ၂၀ လုံးအထိ။</p>
             </div>
             <div>
               <label className="block text-[10px] text-white/60 mb-1">Bio</label>

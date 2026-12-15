@@ -57,7 +57,7 @@ export const T = {
   // Login
   login_title: { mm: 'အကောင့် ဝင်ရောက်ရန်', en: 'Sign in to your account' },
   signup_title: { mm: 'အကောင့် အသစ် ဖွင့်ရန်', en: 'Create a new account' },
-  name_label: { mm: 'နာမည် (မြန်မာ/English)', en: 'Full Name' },
+  name_label: { mm: 'နာမည်', en: 'Full Name' },
   name_placeholder: { mm: 'သင်၏ နာမည်...', en: 'Your name...' },
   login_btn: { mm: 'Login ဝင်ရောက်မယ်', en: 'Sign In' },
   signup_btn: { mm: 'အကောင့် ဖွင့်မယ်', en: 'Create Account' },
@@ -68,7 +68,7 @@ export const T = {
   guest_notice_2: { mm: 'Directory ကြည့်ရန်၊ News ဖတ်ရန် Login မလိုပါ', en: 'You can browse directory and read news without login' },
   // Submit
   submit_title: { mm: 'လုပ်ငန်း/ဝန်ဆောင်မှု ထည့်မည်', en: 'Add Listing / Service' },
-  logo_label: { mm: 'Logo / ပုံ', en: 'Logo / Photo' },
+  logo_label: { mm: 'ပုံ', en: 'Logo' },
   upload_logo: { mm: 'Logo တင်ရန်', en: 'Upload Logo' },
   name_en: { mm: 'အမည် (English)', en: 'Business Name (English)' },
   name_mm_label: { mm: 'အမည် (မြန်မာ)', en: 'Business Name (Myanmar)' },
@@ -77,7 +77,7 @@ export const T = {
   desc_label: { mm: 'ဖော်ပြချက်', en: 'Description (Myanmar)' },
   desc_placeholder: { mm: 'လုပ်ငန်း/ဝန်ဆောင်မှု အကြောင်း...', en: 'About your business...' },
   city_label: { mm: 'မြို့', en: 'City' },
-  ward_label: { mm: 'Ward / ရပ်ကွက်', en: 'Ward / Quarter' },
+  ward_label: { mm: 'ရပ်ကွက်', en: 'Ward' },
   ward_placeholder: { mm: 'ရပ်ကွက်...', en: 'Ward name...' },
   address_label: { mm: 'လိပ်စာ (မြန်မာ)', en: 'Address (Myanmar)' },
   address_placeholder: { mm: 'လိပ်စာ...', en: 'Street address...' },

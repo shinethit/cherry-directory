@@ -12,11 +12,11 @@ import { APP_VERSION } from '../lib/appVersion'
 // Main navigation pages — no back button needed
 const MAIN_NAV_PATHS = ['/', '/directory', '/community', '/calendar', '/profile']
 
-// v9.45: fallback lead items when /version.json is unreachable
-// (offline) — MUST match the 9.45 entry in the history array below
-// and version-changes.json; CalendarPage945.test.jsx (F) asserts
+// v9.46: fallback lead items when /version.json is unreachable
+// (offline) — MUST match the 9.46 entry in the history array below
+// and version-changes.json; desktopLayout946.test.jsx (F) asserts
 // this. The bundled history is Burmese-only, so the fallback is too.
-const LEAD_FALLBACK_MY_945 = ['ပြက္ခဒိန်မှာ ဈေးနေ့ ပြနိုင်ပြီ — ရွှေညောင် → ညောင်ရွှေ → ဟိုပုံး → တောင်ကြီး → တောင်နီ ၅ ရက် အလှည့်ကျ၊ တောင်ကြီးနေ့ကို ရွှေရောင်ဖြင့် ပြသည်', 'မြန်မာရက်စွဲ ပြနိုင်ပြီ — လဆန်း/လပြည့်/လဆုတ်/လကွယ် အပါအဝင်', 'မြန်မာနိုင်ငံ ရုံးပိတ်ရက်များ ပြနိုင်ပြီ — ပိတ်ရက်ကို အနီရောင်ဖြင့် ပြသည်', 'အပေါ်က ခလုတ် သုံးခုဖြင့် တစ်ခုချင်း ဖွင့်/ပိတ် ရွေးနိုင်သည်']
+const LEAD_FALLBACK_MY_946 = ['Tablet မှာ ကော်လံ နှစ်ခု၊ Computer မျက်နှာပြင်ကြီးမှာ ကော်လံ သုံးခု ဖြစ်သွားပြီ — ဘယ်ဘက်တွင် မီနူးနှင့် အမျိုးအစားများ၊ အလယ်တွင် အကြောင်းအရာ၊ Computer မှာ ညာဘက်တွင် နောက်ထပ် အချက်အလက်များ', 'ဖုန်းမျက်နှာပြင်မှာ ကော်လံပုံစံ မပြောင်းပါ — ယခင်အတိုင်း တစ်ကော်လံ ဖြစ်မည်', 'လုပ်ငန်းအသေးစိတ် စာမျက်နှာမှာ ဆက်သွယ်ရန် ခလုတ်များ၊ ဖွင့်ချိန်နှင့် မြေပုံ ညာဘက်မှာ အမြဲ ပေါ်နေမည်', 'ပြက္ခဒိန်မှာ ရွေးထားသောရက်၏ ပွဲများနှင့် လာမည့် ပွဲများ ညာဘက်မှာ ပေါ်မည်', 'Computer မှာ အပေါ်ဘားတွင် ရှာဖွေရန် နေရာ ပါလာပြီ', 'ခေါင်းစဉ်နှင့် အမည်များကို ရွေးထားသော ဘာသာစကား တစ်မျိုးတည်းဖြင့် တစ်ကြောင်းတည်း ပြမည်', 'ရှင်းလင်းချက် အသေးများကို ⓘ ခလုတ်အောက်တွင် စုထားပြီ — နှိပ်ဖတ်နိုင်ပြီး မျက်နှာပြင် ပိုရှင်းလာမည်']
 
 export default function Header() {
   const navigate = useNavigate()
@@ -141,12 +141,12 @@ export default function Header() {
 
   // v9.39: the modal LEADS with the new version's full log, all at
   // once — live version.json first (it is the only source that has
-  // the new entry on first run), the bundled 9.45 entry when offline.
+  // the new entry on first run), the bundled 9.46 entry when offline.
   // The history list below filters the current version out, so the
   // new log appears exactly once.
   const leadItems = lang === 'en' && liveChanges?.changesEn?.length
     ? liveChanges.changesEn
-    : liveChanges?.changesMy?.length ? liveChanges.changesMy : LEAD_FALLBACK_MY_945
+    : liveChanges?.changesMy?.length ? liveChanges.changesMy : LEAD_FALLBACK_MY_946
 
   return (
     <>
@@ -156,8 +156,8 @@ export default function Header() {
         className="fixed top-0 left-0 right-0 z-50 bg-[#0d0015] border-b border-white/10"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="flex items-center justify-between px-4 py-3 md:max-w-[1320px] min-[1440px]:max-w-[1388px] md:mx-auto md:px-5">
+          <div className="flex items-center gap-2 min-w-0 flex-1 lg:flex-none">
             {showBack && (
               <button
                 onClick={handleBack}
@@ -193,10 +193,21 @@ export default function Header() {
           </button>
           </div>
 
+          {/* v9.46: centre search pill >=1024 (routes to /search);
+              the icon button below stays for phone/tablet. */}
+          <button
+            onClick={() => navigate('/search')}
+            className="hidden lg:flex flex-1 max-w-[480px] mx-6 items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/8 border border-white/10 text-white/50 hover:text-white/80 hover:bg-white/12 transition-colors text-sm font-myanmar"
+            aria-label="ရှာဖွေမည်"
+          >
+            <Search size={16} className="flex-shrink-0" />
+            <span className="truncate">{lang === 'mm' ? 'လုပ်ငန်း၊ ဆိုင်၊ ဝန်ဆောင်မှု ရှာပါ…' : 'Search businesses and services…'}</span>
+          </button>
+
           <div className="flex items-center gap-2.5 shrink-0">
                         <button
               onClick={() => navigate('/search')}
-              className="w-11 h-11 shrink-0 rounded-lg bg-white/8 flex items-center justify-center text-white/60 hover:text-white/90 transition-colors"
+              className="w-11 h-11 shrink-0 rounded-lg bg-white/8 flex lg:hidden items-center justify-center text-white/60 hover:text-white/90 transition-colors"
               aria-label="ရှာဖွေမည်"
               title="ရှာဖွေမည်"
             >
@@ -427,7 +438,7 @@ export default function Header() {
               <div className="space-y-2 rounded-2xl border border-brand-400/30 bg-brand-500/5 p-3">
                 <div className="flex items-center gap-2">
                   <span className="badge bg-brand-600/30 text-brand-300 font-bold border border-brand-400/30">v{APP_VERSION}</span>
-                  <span className="text-[10px] text-white/60">2026-12-13</span>
+                  <span className="text-[10px] text-white/60">2026-12-14</span>
                 </div>
                 <p className="text-xs font-bold text-white font-myanmar">ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့</p>
                 <ul className="space-y-1 pl-4">
@@ -439,6 +450,7 @@ export default function Header() {
                 </ul>
               </div>
               {[
+                { v: '9.46', date: '2026-12-14', items: ['Tablet မှာ ကော်လံ နှစ်ခု၊ Computer မျက်နှာပြင်ကြီးမှာ ကော်လံ သုံးခု ဖြစ်သွားပြီ — ဘယ်ဘက်တွင် မီနူးနှင့် အမျိုးအစားများ၊ အလယ်တွင် အကြောင်းအရာ၊ Computer မှာ ညာဘက်တွင် နောက်ထပ် အချက်အလက်များ', 'ဖုန်းမျက်နှာပြင်မှာ ကော်လံပုံစံ မပြောင်းပါ — ယခင်အတိုင်း တစ်ကော်လံ ဖြစ်မည်', 'လုပ်ငန်းအသေးစိတ် စာမျက်နှာမှာ ဆက်သွယ်ရန် ခလုတ်များ၊ ဖွင့်ချိန်နှင့် မြေပုံ ညာဘက်မှာ အမြဲ ပေါ်နေမည်', 'ပြက္ခဒိန်မှာ ရွေးထားသောရက်၏ ပွဲများနှင့် လာမည့် ပွဲများ ညာဘက်မှာ ပေါ်မည်', 'Computer မှာ အပေါ်ဘားတွင် ရှာဖွေရန် နေရာ ပါလာပြီ', 'ခေါင်းစဉ်နှင့် အမည်များကို ရွေးထားသော ဘာသာစကား တစ်မျိုးတည်းဖြင့် တစ်ကြောင်းတည်း ပြမည်', 'ရှင်းလင်းချက် အသေးများကို ⓘ ခလုတ်အောက်တွင် စုထားပြီ — နှိပ်ဖတ်နိုင်ပြီး မျက်နှာပြင် ပိုရှင်းလာမည်'] },
                 { v: '9.45', date: '2026-12-13', items: ['ပြက္ခဒိန်မှာ ဈေးနေ့ ပြနိုင်ပြီ — ရွှေညောင် → ညောင်ရွှေ → ဟိုပုံး → တောင်ကြီး → တောင်နီ ၅ ရက် အလှည့်ကျ၊ တောင်ကြီးနေ့ကို ရွှေရောင်ဖြင့် ပြသည်', 'မြန်မာရက်စွဲ ပြနိုင်ပြီ — လဆန်း/လပြည့်/လဆုတ်/လကွယ် အပါအဝင်', 'မြန်မာနိုင်ငံ ရုံးပိတ်ရက်များ ပြနိုင်ပြီ — ပိတ်ရက်ကို အနီရောင်ဖြင့် ပြသည်', 'အပေါ်က ခလုတ် သုံးခုဖြင့် တစ်ခုချင်း ဖွင့်/ပိတ် ရွေးနိုင်သည်'] },
                 { v: '9.44', date: '2026-11-15', items: ['အမျိုးအစား ပြောင်းလိုက်တဲ့ လုပ်ငန်းကို အဟောင်းစာရင်းမှာ ဆက်မပြတော့ပါ — ပြောင်းလိုက်တာနဲ့ ချက်ချင်း ပျောက်သွားမည်', 'အမျိုးအစားခွဲ မသတ်မှတ်ရသေးတဲ့ ဆိုင်တွေကို "အားလုံး" လို့ မပြတော့ဘဲ "အမျိုးအစားခွဲ မရှိ" လို့ ပြမည်', 'စာရင်းအပေါ်က အရေအတွက် (ဥပမာ 37/37) လည်း ပြောင်းလိုက်တဲ့ အတိုင်း ချက်ချင်း မှန်သွားမည်'] },
                 { v: '9.43', date: '2026-11-15', items: ['လုပ်ငန်းစာရင်း ဖွင့်တာ ပိုမြန်လာမည် — စာရင်း အရှည်ကြီးလည်း တစ်ခါတည်း တင်ပြီးသား ဖြစ်မည်', 'အမျိုးအစားတစ်ခုချင်းစီရဲ့ လုပ်ငန်းအရေအတွက်ကို တစ်ခါတည်း တွက်ပြမည်', 'စကားပြောခန်းမှာ မက်ဆေ့ချ် အသစ် စစ်တာ ၆၀ စက္ကန့်တစ်ခါ ဖြစ်သွားမည်'] },

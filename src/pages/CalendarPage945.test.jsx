@@ -235,10 +235,11 @@ describe('v9.45 (C) HELP — ပြက္ခဒိန် သုံးနည်�
 })
 
 // v9.45 (F) CHANGELOG — the 9.45 entry in version-changes.json matches
-// the Header.jsx history entry (Burmese), zero Admin, the offline
-// fallback leads with the same items, and the public history carries
-// no Admin wording anywhere. Follows the 9.44 (F) pattern; the
-// current-version pins moved here from Fixes944.test.jsx.
+// the Header.jsx history entry (Burmese), zero Admin. Follows the
+// 9.44 (F) pattern. v9.46 ROLL-FORWARD: the current-version pins
+// (pkg.version, the modal lead date, LEAD_FALLBACK_MY_946) now live
+// in desktopLayout946.test.jsx (F) for 9.46 — this block keeps only
+// the historical 9.45 entry pin.
 const CHANGES_MY_945 = [
   'ပြက္ခဒိန်မှာ ဈေးနေ့ ပြနိုင်ပြီ — ရွှေညောင် → ညောင်ရွှေ → ဟိုပုံး → တောင်ကြီး → တောင်နီ ၅ ရက် အလှည့်ကျ၊ တောင်ကြီးနေ့ကို ရွှေရောင်ဖြင့် ပြသည်',
   'မြန်မာရက်စွဲ ပြနိုင်ပြီ — လဆန်း/လပြည့်/လဆုတ်/လကွယ် အပါအဝင်',
@@ -259,8 +260,6 @@ describe('v9.45 (F) CHANGELOG — 9.45 entry, Header match, zero Admin', () => {
     expect(changes['9.45']).toBeTruthy()
     expect(changes['9.45'].changesMy).toEqual(CHANGES_MY_945)
     expect(changes['9.45'].changesEn).toEqual(CHANGES_EN_945)
-    const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.45')
     const header = readFileSync(join(rootDir, 'src', 'components', 'Header.jsx'), 'utf8')
     expect(header).toContain("{ v: '9.45', date: '2026-12-13'")
     for (const item of CHANGES_MY_945) {
@@ -269,18 +268,5 @@ describe('v9.45 (F) CHANGELOG — 9.45 entry, Header match, zero Admin', () => {
     const entry = header.slice(header.indexOf("{ v: '9.45'"), header.indexOf("{ v: '9.44'"))
     expect(entry).not.toMatch(/Admin/i)
     expect(JSON.stringify(changes['9.45'])).not.toMatch(/Admin/i)
-    // The modal's lead block (v{APP_VERSION} badge) must carry the
-    // CURRENT version's date, not the previous version's.
-    const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.45'"))
-    expect(lead).toContain('2026-12-13')
-    // The offline fallback constant carries the same 9.45 items.
-    expect(header).toContain('LEAD_FALLBACK_MY_945')
-    const fallback = header.slice(header.indexOf('LEAD_FALLBACK_MY_945 = ['), header.indexOf('LEAD_FALLBACK_MY_945 = [') + 2000)
-    for (const item of CHANGES_MY_945) {
-      expect(fallback).toContain(item)
-    }
-    // Q8 scrub: the whole public history array is Admin-free.
-    const history = header.slice(header.indexOf("{ v: '9.45'"), header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'))
-    expect(history).not.toMatch(/Admin/i)
   })
 })

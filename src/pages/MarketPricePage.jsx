@@ -10,6 +10,7 @@ import { useAppConfig } from '../contexts/AppConfigContext'
 import { useSEO } from '../hooks/useSEO'
 import { confirmDialog } from '../lib/confirmDialog'
 import { showError } from '../lib/toast'
+import InfoTip from '../components/InfoTip'
 
 // ── Constants ─────────────────────────────────────────────────
 const CATEGORIES = [
@@ -328,8 +329,9 @@ function ManageMarketsModal({ onClose, onUpdated, lang }) {
       <div className="flex-1 flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-white/8">
           <div>
-            <p className="font-display font-bold text-white">🏪 {lang === 'mm' ? 'ဈေးကွက် စီမံမည်' : 'Manage Markets'}</p>
-            <p className="text-[10px] text-white/60 font-myanmar mt-0.5">{lang === 'mm' ? 'ဈေးနှုန်း တင်ပြရာမှာ ပေါ်မည့် ဈေးကွက်များ' : 'Markets shown when reporting prices'}</p>
+            <p className="font-display font-bold text-white flex items-center gap-1">🏪 {lang === 'mm' ? 'ဈေးကွက် စီမံမည်' : 'Manage Markets'}
+              <InfoTip lang={lang} text={lang === 'mm' ? 'ဈေးနှုန်း တင်ပြရာမှာ ပေါ်မည့် ဈေးကွက်များ' : 'Markets shown when reporting prices'} />
+            </p>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-xl bg-white/8 flex items-center justify-center text-white/50">✕</button>
         </div>
@@ -935,12 +937,10 @@ export default function MarketPricePage() {
       )}
 
       {/* Auto-delete info */}
-      <div className="mx-4 card-dark rounded-2xl p-4">
-        <p className="text-[10px] text-white/60 font-myanmar">
-          💡 {lang === 'mm'
-            ? 'Verified ဈေးနှုန်းများ (✓) သည် ထာဝရ သိမ်းဆည်းထားမည်'
-            : 'Verified prices (✓) are kept permanently for history'}
-        </p>
+      <div className="mx-4 flex justify-end">
+        <InfoTip lang={lang} text={lang === 'mm'
+          ? 'Verified ဈေးနှုန်းများ (✓) သည် ထာဝရ သိမ်းဆည်းထားမည်'
+          : 'Verified prices (✓) are kept permanently for history'} />
       </div>
 
       {reportTarget && <ReportModal item={reportTarget} lang={lang} markets={markets} fuelStations={fuelStations} outlier={outlier} onConfirmOutlier={() => outlier && handleSubmitReport({ ...outlier, force: true })} onCancelOutlier={() => setOutlier(null)} onClose={() => { setReport(null); setOutlier(null) }} onSubmit={handleSubmitReport} />}

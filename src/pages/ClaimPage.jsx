@@ -11,6 +11,7 @@ import { getThumbnailUrl } from '../lib/cloudinary'
 import { validatePhone, toLatinDigits } from '../lib/validation'
 import { displayName } from '../lib/displayName'
 import { goBackOrHome } from '../lib/navigation'
+import InfoTip from '../components/InfoTip'
 
 // F1: which shop is being claimed — name + address + thumbnail, shown
 // at the top of the form so the user never claims the wrong shop.
@@ -356,11 +357,10 @@ export default function ClaimPage() {
               <ShieldCheck size={20} className="text-brand-300" />
             </div>
             <div>
-              <h3 className="font-display font-semibold text-white text-sm">ပိုင်ဆိုင်ကြောင်း တောင်းဆိုခြင်းဆိုသည်မှာ</h3>
-              <p className="text-xs text-white/50 mt-1 font-myanmar leading-relaxed">
-                Cherry Directory ထဲရှိ ဤလုပ်ငန်းသည် သင်၏ လုပ်ငန်းဖြစ်ကြောင်း Admin ထံ verify လျှောက်ထားခြင်းဖြစ်သည်။
-                Verify ပြီးသောလုပ်ငန်းတွင် ✓ badge ပေါ်မည်ဖြစ်ပြီး Info ကို သင်ကိုယ်တိုင် ပြင်ဆင်နိုင်မည်ဖြစ်သည်။
-              </p>
+              <h3 className="font-display font-semibold text-white text-sm flex items-center gap-1">
+                ပိုင်ဆိုင်ကြောင်း တောင်းဆိုခြင်းဆိုသည်မှာ
+                <InfoTip lang={lang} text="Cherry Directory ထဲရှိ ဤလုပ်ငန်းသည် သင်၏ လုပ်ငန်းဖြစ်ကြောင်း Admin ထံ verify လျှောက်ထားခြင်းဖြစ်သည်။ Verify ပြီးသောလုပ်ငန်းတွင် ✓ badge ပေါ်မည်ဖြစ်ပြီး Info ကို သင်ကိုယ်တိုင် ပြင်ဆင်နိုင်မည်ဖြစ်သည်။" />
+              </h3>
             </div>
           </div>
 

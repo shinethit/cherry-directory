@@ -245,8 +245,7 @@ export default function PostDetailPage() {
 
       <div className="px-4 space-y-4">
         <div>
-          <h1 className="font-display font-bold text-xl text-white leading-tight">{post.title_mm || post.title}</h1>
-          {post.title_mm && post.title && <p className="text-sm text-white/50 mt-1">{post.title}</p>}
+          <h1 className="font-display font-bold text-xl text-white leading-tight">{lang === 'mm' ? (post.title_mm || post.title) : (post.title || post.title_mm)}</h1>
         </div>
 
         <div className="flex flex-wrap gap-3 text-xs text-white/60">

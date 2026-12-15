@@ -736,7 +736,7 @@ export default function EditListingPage() {
             </Field>
           </div>
           <div className="mt-3 space-y-3">
-            <Field label="Ward / ရပ်ကွက်">
+            <Field label="ရပ်ကွက်">
               <input type="text" value={form.ward} onChange={e => set('ward', e.target.value)} className="input-dark font-myanmar" />
             </Field>
             <Field label="လိပ်စာ (မြန်မာ)">

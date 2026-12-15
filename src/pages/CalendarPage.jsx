@@ -15,6 +15,7 @@ import { myanmarDateFor, formatMyanmarLunarDate, myanmarMonthSubtitle } from '..
 import { marketTownIndex, marketTownName, marketTownPanelName, holidayNameFor, TAUNGGYI_INDEX } from '../lib/calendarOverlays'
 import { showError, showSuccess } from '../lib/toast'
 import WeeklyView from '../components/WeeklyView'
+import { RightRailSlot } from '../components/DesktopRails'
 
 // Myanmar month names
 const MM_MONTHS = ['ဇန်နဝါရီ','ဖေဖော်ဝါရီ','မတ်','ဧပြီ','မေ','ဇွန်','ဇူလိုင်','သြဂုတ်','စက်တင်ဘာ','အောက်တိုဘာ','နိုဝင်ဘာ','ဒီဇင်ဘာ']
@@ -735,8 +736,12 @@ export default function CalendarPage() {
         />
       )}
 
-      {/* ── Selected day events ── */}
-      <div className="px-4 mt-5">
+      {/* ── Selected day events ──
+          v9.46: single-slot — inline below 1024, right rail above.
+          The month grid, view toggle and category chips stay in
+          the centre column (9.45 overlay toggles compose here). */}
+      <RightRailSlot railClassName="flex flex-col gap-6">
+      <div className="px-4 mt-5 lg:px-0 lg:mt-0">
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="font-display font-bold text-sm text-white">
@@ -798,7 +803,7 @@ export default function CalendarPage() {
 
       {/* ── Upcoming events ── */}
       {upcoming.length > 0 && (
-        <div className="px-4 mt-6">
+        <div className="px-4 mt-6 lg:px-0 lg:mt-0">
           <div className="flex items-center justify-between mb-3">
             <div>
               <p className="font-display font-bold text-sm text-white">
@@ -822,6 +827,8 @@ export default function CalendarPage() {
           </div>
         </div>
       )}
+
+      </RightRailSlot>
 
       {/* S16 (v9.17): upcoming load failed — retry, not a false empty. */}
       {upcomingError && upcoming.length === 0 && (

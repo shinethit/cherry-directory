@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useSEO } from '../hooks/useSEO'
 import { isOnline, timeAgo } from '../hooks/usePresence'
 import TierBadge from '../components/TierBadge'
+import InfoTip from '../components/InfoTip'
 import { getTierProgress, POINT_ACTIONS } from '../lib/tiers'
 import { mmtParts } from '../lib/myanmarDate'
 
@@ -487,16 +488,16 @@ export default function LeaderboardPage() {
         </div>
 
         {/* Period reset note */}
-        <div className="mt-3 pt-3 border-t border-white/8 space-y-1">
-          {[
-            { id: 'month',  mm: '"ဒီလ" အဆင့်သတ်မှတ်ချက် — လတိုင်း ၁ ရက်နေ့ ပြန်စသည်',          en: 'Monthly — resets on the 1st each month' },
-            { id: '6month', mm: '"နောက်ဆုံး ၆ လ" အဆင့်သတ်မှတ်ချက် — နောက်ဆုံး ၁၈၀ ရက်',               en: '6 Months — rolling last 180 days' },
-            { id: 'year',   mm: '"ဒီနှစ်" အဆင့်သတ်မှတ်ချက် — ဇန်နဝါရီ ၁ ရက်မှ ပြန်စသည်',      en: 'Year — resets on January 1st' },
-          ].map(p => (
-            <p key={p.id} className="text-[9px] text-white/60 font-myanmar">
-              💡 {lang === 'mm' ? p.mm : p.en}
-            </p>
-          ))}
+        <div className="mt-3 pt-3 border-t border-white/8 flex justify-end">
+          <InfoTip lang={lang}>
+            {[
+              { id: 'month',  mm: '"ဒီလ" အဆင့်သတ်မှတ်ချက် — လတိုင်း ၁ ရက်နေ့ ပြန်စသည်',          en: 'Monthly — resets on the 1st each month' },
+              { id: '6month', mm: '"နောက်ဆုံး ၆ လ" အဆင့်သတ်မှတ်ချက် — နောက်ဆုံး ၁၈၀ ရက်',               en: '6 Months — rolling last 180 days' },
+              { id: 'year',   mm: '"ဒီနှစ်" အဆင့်သတ်မှတ်ချက် — ဇန်နဝါရီ ၁ ရက်မှ ပြန်စသည်',      en: 'Year — resets on January 1st' },
+            ].map(p => (
+              <span key={p.id} className="block">{lang === 'mm' ? p.mm : p.en}</span>
+            ))}
+          </InfoTip>
         </div>
 
         {/* Full Guide link */}

@@ -6,6 +6,8 @@ import { withTimeout } from '../lib/withTimeout'
 import { useLang } from '../contexts/LangContext'
 import { useSEO } from '../hooks/useSEO'
 import { buildOrFilter } from '../lib/myanmarSearch'
+import { LeftRailSlot, RightRailSlot, EmergencyRailCard } from '../components/DesktopRails'
+import ResultsMap from '../components/ResultsMap'
 
 // Search across multiple tables
 const SEARCH_SOURCES = [
@@ -334,6 +336,32 @@ export default function SearchPage() {
 
   return (
     <div className="pb-8 min-h-[80dvh]">
+      {/* v9.46: right rail only >=1024. No popular-search data
+          exists in the app, so the rail offers browse-by-type
+          (the same 9 searchable types) instead of invented counts;
+          search rows carry no coordinates, so the map shows the
+          town centre. */}
+      <RightRailSlot railOnly>
+        <ResultsMap points={[]} title={lang === 'mm' ? 'တောင်ကြီးမြို့ မြေပုံ' : 'Taunggyi map'} />
+        <div className="card-dark rounded-2xl p-4">
+          <h2 className="font-display font-bold text-base text-white mb-2">
+            🔍 {lang === 'mm' ? 'အမျိုးအစားအလိုက် ရှာရန်' : 'Browse by type'}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {SEARCH_SOURCES.map(src => (
+              <button
+                key={src.id}
+                onClick={() => navigate(src.id === 'listing' ? '/directory' : seeMoreUrl(src))}
+                className="flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold bg-white/5 text-white/70 border border-white/10 hover:text-white hover:border-brand-400/30 transition-colors"
+              >
+                <span>{src.icon}</span>
+                <span>{src.label[lang] || src.label.mm}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <EmergencyRailCard />
+      </RightRailSlot>
       {/* Header */}
       <div className="px-4 pt-4 pb-3">
         <h1 className="font-display font-bold text-xl text-white mb-3">
@@ -391,10 +419,12 @@ export default function SearchPage() {
         </div>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs — v9.46: single-slot, chips on phone, left rail >=768. */}
       {searched && sourcesWithResults.length > 0 && (
-        <div className="px-4 mb-3">
-          <div className="flex flex-wrap gap-2 pb-1">
+        <LeftRailSlot>
+        <p className="hidden md:block font-display font-bold text-sm text-white mb-2">{lang === 'mm' ? 'အမျိုးအစား' : 'Type'}</p>
+        <div className="px-4 mb-3 md:px-0 md:mb-0">
+          <div className="flex flex-wrap gap-2 pb-1 md:flex-col md:items-stretch">
             <button
               onClick={() => setActiveTab('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
@@ -422,6 +452,7 @@ export default function SearchPage() {
             ))}
           </div>
         </div>
+        </LeftRailSlot>
       )}
 
       {/* Results */}

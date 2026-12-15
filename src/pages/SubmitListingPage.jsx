@@ -7,6 +7,7 @@ import { useLang } from '../contexts/LangContext'
 import { useSEO } from '../hooks/useSEO'
 import { uploadImage } from '../lib/cloudinary'
 import { ImageUploader } from '../components/UI'
+import InfoTip from '../components/InfoTip'
 import { useAppConfig } from '../contexts/AppConfigContext'
 import IconPicker from '../components/IconPicker'
 import LocationPicker from '../components/LocationPicker'
@@ -30,16 +31,16 @@ function Field({ label, children, required, optional }) {
   )
 }
 
-function SectionHeader({ num, title, subtitle }) {
+function SectionHeader({ num, title, subtitle, lang }) {
   return (
     <div className="border-t border-white/8 pt-5">
       <div className="flex items-center gap-2.5">
         <span className="w-7 h-7 rounded-full bg-gradient-to-br from-brand-600 to-brand-700 text-white text-xs font-display font-bold flex items-center justify-center flex-shrink-0 border border-brand-400/40">
           {num}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex items-center gap-1">
           <p className="text-sm font-display font-bold text-white font-myanmar leading-tight">{title}</p>
-          {subtitle && <p className="text-[10px] text-white/60 font-myanmar mt-0.5">{subtitle}</p>}
+          {subtitle && <InfoTip text={subtitle} lang={lang} />}
         </div>
       </div>
     </div>
@@ -642,7 +643,7 @@ export default function SubmitListingPage() {
         </div>
 
         {/* ① အခြေခံအချက် */}
-        <SectionHeader num="1" title={lang === 'mm' ? 'အခြေခံအချက်' : 'Basic Info'} subtitle={lang === 'mm' ? 'လုပ်ငန်း အမည်နှင့် အမျိုးအစား' : 'Name & category'} />
+        <SectionHeader num="1" title={lang === 'mm' ? 'အခြေခံအချက်' : 'Basic Info'} subtitle={lang === 'mm' ? 'လုပ်ငန်း အမည်နှင့် အမျိုးအစား' : 'Name & category'} lang={lang} />
 
         {/* Issue 1 (v9.17): EITHER name is enough — the lone `required`
             on the Myanmar field lied (validation already enforces
@@ -788,7 +789,7 @@ export default function SubmitListingPage() {
         </Field>
 
         {/* ② ဆက်သွယ်ရေး */}
-        <SectionHeader num="2" title={lang === 'mm' ? 'ဆက်သွယ်ရေး' : 'Contact'} subtitle={lang === 'mm' ? 'ဖုန်း၊ Viber၊ Telegram' : 'Phone & social'} />
+        <SectionHeader num="2" title={lang === 'mm' ? 'ဆက်သွယ်ရေး' : 'Contact'} subtitle={lang === 'mm' ? 'ဖုန်း၊ Viber၊ Telegram' : 'Phone & social'} lang={lang} />
 
         <div className="space-y-2">
           <label className="block text-xs text-white/50">{lang === 'mm' ? 'ဖုန်းနံပါတ်များ' : 'Phone numbers'}</label>
@@ -825,7 +826,7 @@ export default function SubmitListingPage() {
         <Field label="Website" optional><input type="url" value={form.website} onChange={e => setFormField('website', e.target.value)} className="input-dark" placeholder="https://..." /></Field>
 
         {/* ③ တည်နေရာ */}
-        <SectionHeader num="3" title={lang === 'mm' ? 'တည်နေရာ' : 'Location'} subtitle={lang === 'mm' ? 'လိပ်စာ၊ မြို့၊ မြေပုံပေါ်က နေရာ' : 'Address & map'} />
+        <SectionHeader num="3" title={lang === 'mm' ? 'တည်နေရာ' : 'Location'} subtitle={lang === 'mm' ? 'လိပ်စာ၊ မြို့၊ မြေပုံပေါ်က နေရာ' : 'Address & map'} lang={lang} />
 
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('city_label')}>
@@ -881,11 +882,11 @@ export default function SubmitListingPage() {
         )}
 
         {/* ④ ဖွင့်ချိန် */}
-        <SectionHeader num="4" title={lang === 'mm' ? 'ဖွင့်ချိန်' : 'Business Hours'} subtitle={lang === 'mm' ? 'ဖွင့်/ပိတ် အချိန်' : 'Optional — open hours'} />
+        <SectionHeader num="4" title={lang === 'mm' ? 'ဖွင့်ချိန်' : 'Business Hours'} subtitle={lang === 'mm' ? 'ဖွင့်/ပိတ် အချိန်' : 'Optional — open hours'} lang={lang} />
         <BusinessHoursEditor value={form.hours} onChange={h => setFormField('hours', h)} lang={lang} />
 
         {/* ⑤ မီနူး */}
-        <SectionHeader num="5" title={lang === 'mm' ? 'မီနူး / ဝန်ဆောင်မှုများ (မဖြစ်မနေ မဟုတ်)' : 'Menu / Services (Optional)'} subtitle={lang === 'mm' ? 'Optional — စားသောက်ဆိုင်၊ ဆိုင်များအတွက်' : 'Optional — for shops/restaurants'} />
+        <SectionHeader num="5" title={lang === 'mm' ? 'မီနူး / ဝန်ဆောင်မှုများ (မဖြစ်မနေ မဟုတ်)' : 'Menu / Services (Optional)'} subtitle={lang === 'mm' ? 'Optional — စားသောက်ဆိုင်၊ ဆိုင်များအတွက်' : 'Optional — for shops/restaurants'} lang={lang} />
 
         <button
           type="button"

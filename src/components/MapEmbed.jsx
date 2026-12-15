@@ -105,6 +105,19 @@ export default function MapEmbed({ lat, lng, name, address, zoom = 15 }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lng, name, address])
 
+  // v9.46: the map may sit in the right rail (>=1024) or the centre
+  // column; when its container changes size (breakpoint/container
+  // resize) Leaflet must retile or grey bands appear.
+  useEffect(() => {
+    const el = mapRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => {
+      if (mapInstanceRef.current) mapInstanceRef.current.invalidateSize()
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [leafletReady])
+
   // Tear down on unmount only.
   useEffect(() => () => {
     if (mapInstanceRef.current) {

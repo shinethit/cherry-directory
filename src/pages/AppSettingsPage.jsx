@@ -8,6 +8,7 @@ import { useSEO } from '../hooks/useSEO'
 import { useAuditLog } from '../hooks/useAuditLog'
 import { showError, showSuccess } from '../lib/toast'
 import { invalidateAppConfig } from '../contexts/AppConfigContext'
+import InfoTip from '../components/InfoTip'
 
 export default function AppSettingsPage() {
   const navigate = useNavigate()
@@ -165,14 +166,12 @@ export default function AppSettingsPage() {
             {justSaved && <span className="text-[10px] font-bold text-green-400 font-myanmar">✓ သိမ်းပြီးပါပြီ</span>}
           </div>
           <div>
-            <label className="block text-xs text-white/50 mb-1.5">App Name</label>
+            <label className="flex items-center gap-1 text-xs text-white/50 mb-1.5">App Name<InfoTip text="App ၏ အမည် — Header နှင့် browser tab တွင် ပြသမည်" /></label>
             <input value={appName} onChange={e => setAppName(e.target.value)} disabled={!loaded} className="input-dark disabled:opacity-50" placeholder="Cherry Directory" />
-            <p className="text-[10px] text-white/60 font-myanmar mt-1">App ၏ အမည် — Header နှင့် browser tab တွင် ပြသမည်</p>
           </div>
           <div>
-            <label className="block text-xs text-white/50 mb-1.5">မြို့အမည် (Header တွင် ပြသမည်)</label>
+            <label className="flex items-center gap-1 text-xs text-white/50 mb-1.5">မြို့အမည်<InfoTip text="Header အောက်တွင် ပြမည့် မြို့အမည် — App က ဘယ်မြို့အတွက်လဲဆိုတာ ပြသည်" /></label>
             <input value={appCity} onChange={e => setAppCity(e.target.value)} disabled={!loaded} className="input-dark font-myanmar disabled:opacity-50" placeholder="တောင်ကြီးမြို့" />
-            <p className="text-[10px] text-white/60 font-myanmar mt-1">Header အောက်တွင် ပြမည့် မြို့အမည် — App က ဘယ်မြို့အတွက်လဲဆိုတာ ပြသည်</p>
           </div>
         </div>
 
@@ -182,7 +181,7 @@ export default function AppSettingsPage() {
             <p className="text-xs font-display font-bold text-white/50 uppercase tracking-wider">မြို့/ဒေသ List</p>
             {justSaved && <span className="text-[10px] font-bold text-green-400 font-myanmar">✓ သိမ်းပြီးပါပြီ</span>}
           </div>
-          <p className="text-[10px] text-white/60 font-myanmar">Directory filter နှင့် listing form တွင် ပေါ်မည် — မြို့အသစ် ထည့်လျှင် filter တွင် ရွေးနိုင်မည်</p>
+          <div className="flex justify-end"><InfoTip text="Directory filter နှင့် listing form တွင် ပေါ်မည် — မြို့အသစ် ထည့်လျှင် filter တွင် ရွေးနိုင်မည်" /></div>
 
           {/* Add city */}
           <div className="flex gap-2">

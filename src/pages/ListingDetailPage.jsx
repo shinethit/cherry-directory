@@ -25,6 +25,7 @@ import Lightbox from '../components/Lightbox'
 import ShareButton from '../components/ShareButton'
 import BusinessHours from '../components/BusinessHours'
 import SimilarBusinesses from '../components/SimilarBusinesses'
+import { RightRailSlot } from '../components/DesktopRails'
 
 // One review card. A child component (not a hook call inside .map()) so
 // useDeleteReview follows the rules of hooks. Delete is allowed for the
@@ -455,7 +456,7 @@ export default function ListingDetailPage() {
 
       {/* Images gallery with lightbox */}
       {cover && (
-        <div className="relative h-52 overflow-hidden mx-4 rounded-2xl mb-4 cursor-pointer" onClick={() => openLightbox(activeImg)}>
+        <div className="relative h-52 lg:h-auto lg:aspect-[16/8] overflow-hidden mx-4 rounded-2xl mb-4 cursor-pointer" onClick={() => openLightbox(activeImg)}>
           <img src={cover} alt={displayName} className="w-full h-full object-cover" onError={(e) => { e.currentTarget.parentElement.style.display = 'none' }} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           {allImages.length > 1 && (
@@ -485,7 +486,6 @@ export default function ListingDetailPage() {
               <div className="flex items-start gap-2 flex-wrap">
                 <h1 className="font-display font-bold text-xl text-white break-words">{displayName}</h1>
               </div>
-              {listing.name_mm && lang === 'en' && <p className="text-sm text-white/50 font-myanmar">{listing.name_mm}</p>}
 
               {listing.is_verified && (
                 <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -528,8 +528,13 @@ export default function ListingDetailPage() {
           </div>
         )}
 
+        {/* v9.46: single-slot — address/map/hours/contact inline
+            below 1024 in today's order; sticky right rail above,
+            reordered contact -> hours -> map -> address there. */}
+        <RightRailSlot railClassName="flex flex-col gap-4">
+        <h2 className="hidden lg:block lg:order-0 font-display font-bold text-base text-white">{lang === 'mm' ? 'ဆက်သွယ်ရန်' : 'Contact'}</h2>
         {(listing.address_mm || listing.address || listing.ward) && (
-          <div className="flex items-start gap-3 card-dark p-4 rounded-2xl">
+          <div className="flex items-start gap-3 card-dark p-4 rounded-2xl lg:order-4">
             <MapPin size={18} className="text-brand-300 flex-shrink-0 mt-0.5" />
             <div>
               <p className="text-sm text-white/80 font-myanmar break-words">
@@ -541,17 +546,21 @@ export default function ListingDetailPage() {
         )}
 
         {listing.latitude && listing.longitude && (
-          <MapEmbed
-            lat={parseFloat(listing.latitude)}
-            lng={parseFloat(listing.longitude)}
-            name={displayName}
-            address={listing.address_mm || listing.address}
-          />
+          <div className="lg:order-3">
+            <MapEmbed
+              lat={parseFloat(listing.latitude)}
+              lng={parseFloat(listing.longitude)}
+              name={displayName}
+              address={listing.address_mm || listing.address}
+            />
+          </div>
         )}
 
-        <BusinessHours hours={listing.hours} lang={lang} />
+        <div className="lg:order-2 empty:hidden">
+          <BusinessHours hours={listing.hours} lang={lang} />
+        </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-1 gap-2 lg:order-1">
           {/* S2: guests get NO tel:/WhatsApp/Viber link — the masked number
               must not dial the full number. One login button instead. */}
           {isLoggedIn ? (
@@ -598,6 +607,8 @@ export default function ListingDetailPage() {
             </a>
           )}
         </div>
+
+        </RightRailSlot>
 
         {/* Prominent Menu Button — M4 (v9.17): always shown for the
             owner/admin/mod (was hidden when no menu existed, so nobody

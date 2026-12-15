@@ -5,6 +5,16 @@ import { handleSupabaseError } from '../lib/errorHandler';
 
 const BOOKMARKS_QUERY_KEY = 'bookmarks';
 
+// Stable select identity (v9.46 resize-hang fix): an inline arrow
+// here is a NEW function on every render, so React Query re-runs
+// select on every setOptions, producing a NEW Set each time; the
+// changed data identity notifies subscribers, which re-render,
+// which creates another select... Crossing the 768 breakpoint on
+// Home (left-rail categories observer enabling) started that cycle
+// and hung the renderer. A module-level function keeps one
+// identity, so select re-runs only when the data itself changes.
+const toBookmarkedSet = (data) => new Set(Array.isArray(data) ? data : []);
+
 // NOTE: useBookmarks (list all) was deleted in v9.3 — zero consumers;
 // pages read bookmark state via useIsBookmarked only.
 
@@ -45,7 +55,7 @@ export const useBookmarkedSet = (ids, targetType = 'listing') => {
     // ARRAY (JSON-safe) and convert to a Set here; the select also
     // normalizes legacy '{}' entries (and any other non-array) to an
     // empty Set, so the failing stored state can never throw again.
-    select: (data) => new Set(Array.isArray(data) ? data : []),
+    select: toBookmarkedSet,
     enabled: !!user && sortedIds.length > 0,
   });
 };

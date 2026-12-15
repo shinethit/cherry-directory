@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import { useLang } from '../contexts/LangContext'
 import { useAppConfig } from '../contexts/AppConfigContext'
 import { useSEO } from '../hooks/useSEO'
+import InfoTip from '../components/InfoTip'
 
 // ── 5 Groups ──────────────────────────────────────────────
 const GROUPS = [
@@ -174,10 +175,8 @@ export default function CommunityPage() {
       </div>
 
       {/* Footer note */}
-      <div className="px-4 mt-6">
-        <p className="text-[10px] text-white/60 text-center font-myanmar">
-          💡 {lang === 'mm' ? 'Group ကို နှိပ်ပြီး Feature များ ကြည့်နိုင်သည်' : 'Tap a group to view features'}
-        </p>
+      <div className="px-4 mt-6 flex justify-center">
+        <InfoTip lang={lang} text={lang === 'mm' ? 'Group ကို နှိပ်ပြီး Feature များ ကြည့်နိုင်သည်' : 'Tap a group to view features'} />
       </div>
     </div>
   )

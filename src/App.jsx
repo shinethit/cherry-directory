@@ -8,6 +8,8 @@ import { ThemeProvider } from './contexts/ThemeContext'
 // Layout — always loaded
 import BottomNav from './components/BottomNav'
 import Header from './components/Header'
+import { DesktopShell } from './components/DesktopRails'
+import { shellVariantForPath, hasGenericRightRail, isChatPath } from './lib/desktopLayout'
 import AnnouncementBanner from './components/AnnouncementBanner'
 import OnboardingGuide from './components/OnboardingGuide'
 import { ConfirmProvider } from './components/ConfirmModal'
@@ -255,6 +257,7 @@ function TimedSuspense({ children }) {
 
 function AppRoutes() {
   const { loading } = useAuth()
+  const { pathname } = useLocation()
   const [timeoutExceeded, setTimeoutExceeded] = useState(false)
 
   // S33 (v9.17): keep presence alive for logged-in users — pings
@@ -326,7 +329,15 @@ function AppRoutes() {
       <AnnouncementBanner />
       <ScrollToTop />
       <TrackNavDepth />
-      <main className="flex-1 pb-32">
+      {/* v9.46: big-screen columns. Below 768 DesktopShell is a plain
+          block with hidden rails and <main> keeps its exact phone
+          classes (flex-1 pb-32); >=768 the left rail replaces
+          BottomNav, >=1024 three-column routes gain the right rail. */}
+      <DesktopShell
+        variant={shellVariantForPath(pathname)}
+        genericRight={hasGenericRightRail(pathname)}
+        chat={isChatPath(pathname)}
+      >
       <TimedSuspense>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -388,7 +399,7 @@ function AppRoutes() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </TimedSuspense>
-      </main>
+      </DesktopShell>
       <OnboardingGuide />
       <BottomNav />
     </div>

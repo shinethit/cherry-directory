@@ -45,7 +45,8 @@ describe('v9.41 (A) ABOUT — draft rewrite', () => {
     expect(document.body.textContent).not.toContain('RSVP')
     expect(document.body.textContent).not.toContain('Top Contributor Badge')
     // Top card unchanged: logo city, version, byline.
-    expect(screen.getByText(/Version 9.45 • Since 2026/)).toBeTruthy()
+    // v9.46 roll-forward: About top card shows the current version.
+    expect(screen.getByText(/Version 9.46 • Since 2026/)).toBeTruthy()
     expect(screen.getByText('by Shine Thit')).toBeTruthy()
   })
 })

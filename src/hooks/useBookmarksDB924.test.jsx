@@ -83,6 +83,29 @@ describe('v9.24: restored persisted bookmark data never throws', () => {
     expect(screen.getByText('b:no')).toBeTruthy()
   })
 
+  it('v9.46: the selected Set identity is stable across re-renders (stable select)', () => {
+    // An inline select arrow is a new function every render, so
+    // React Query re-runs it and hands back a NEW Set each time;
+    // the changed identity notifies subscribers and can cycle.
+    // The module-level select keeps one identity, so the Set is
+    // the same object until the underlying data changes.
+    const seen = []
+    function IdentityProbe() {
+      const { data } = useBookmarkedSet(IDS)
+      if (data) seen.push(data)
+      return null
+    }
+    const client = seededClient(['a'])
+    const { rerender } = render(
+      <QueryClientProvider client={client}><IdentityProbe /></QueryClientProvider>
+    )
+    rerender(<QueryClientProvider client={client}><IdentityProbe /></QueryClientProvider>)
+    rerender(<QueryClientProvider client={client}><IdentityProbe /></QueryClientProvider>)
+    expect(seen.length).toBeGreaterThan(1)
+    expect(seen.every((d) => d === seen[0])).toBe(true)
+    expect(seen[0].has('a')).toBe(true)
+  })
+
   it('fresh fetch stores a JSON-safe array (the persisted form round-trips)', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     renderProbe(client)

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, Link } from 'react-router-dom';
-import { Search, CalendarDays, RefreshCw, Home, User, Briefcase, GraduationCap, ChevronRight } from 'lucide-react';
+import { Search, CalendarDays, RefreshCw, Home, User, Briefcase, GraduationCap, ChevronRight, Info } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { PostCard, ListingCard, SectionHeader } from '../components/UI';
 import { useBookmarkedSet } from '../hooks/useBookmarksDB';
@@ -22,6 +22,7 @@ import { subscribeUpdateToastVisible } from '../lib/floatingBanners';
 import { showError } from '../lib/toast';
 import { getRecoveryLines } from '../lib/recoverySteps';
 import { APP_VERSION } from '../lib/appVersion';
+import { RightRailSlot, FeaturedRailCard, EmergencyRailCard } from '../components/DesktopRails';
 
 // How long the main Home queries may run before the page stops waiting
 // (v9.7: 30 s, was 10 s — slow mobile data needs the headroom). 30 s is
@@ -102,6 +103,7 @@ export default function HomePage() {
   // v9.14 (F-1): at most one floating banner — the install pill hides
   // while the update toast is visible; the toast always wins.
   const [updateToastVisible, setUpdateToastVisible] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   useEffect(() => subscribeUpdateToastVisible(setUpdateToastVisible), [])
 
   // --- Splash consent: daily check (safe storage — never throws, H-2) ---
@@ -611,38 +613,46 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* How-to-use guide — v9.10: prominent on Home, right under the Hero. Guest vs Account at a glance; full guide at /help. */}
+      {/* How-to-use guide — explanation collected under ⓘ (user rule
+          2026-12-14): heading stays, body opens on tap. Full guide at /help. */}
       <div className="px-4">
         <div className="card-dark rounded-2xl p-4 space-y-3">
-          <div>
+          <div className="flex items-center gap-1">
             <h2 className="font-display font-bold text-base text-white">{lang === 'mm' ? '🍒 Cherry Directory ဆိုတာဘာလဲ' : '🍒 What is Cherry Directory?'}</h2>
-            <p className="text-xs text-white/60 font-myanmar leading-relaxed mt-1">တောင်ကြီးမြို့ရဲ့ လုပ်ငန်း၊ သတင်း၊ ဈေးနှုန်း၊ အသိုင်းအဝိုင်း လမ်းညွှန် — အခမဲ့။</p>
+            <button type="button" data-testid="info-tip-btn" onClick={() => setGuideOpen(v => !v)} aria-expanded={guideOpen}
+              aria-label={lang === 'mm' ? 'အသေးစိတ် ရှင်းလင်းချက်' : 'More information'}
+              className="inline-flex items-center justify-center w-6 h-6 rounded-full text-white/50 hover:text-brand-300 hover:bg-white/8 transition-colors flex-shrink-0">
+              <Info size={14} />
+            </button>
           </div>
+          {guideOpen && (<>
+          <p className="text-xs text-white/60 font-myanmar leading-relaxed">{lang === 'mm' ? 'တောင်ကြီးမြို့ရဲ့ လုပ်ငန်း၊ သတင်း၊ ဈေးနှုန်း၊ အသိုင်းအဝိုင်း လမ်းညွှန် — အခမဲ့။' : 'A free guide to businesses, news, prices and community in Taunggyi.'}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1.5">
               <p className="text-sm font-display font-bold text-white">👤 {lang === 'mm' ? 'ဧည့်သည် — Login မလိုဘူး' : 'Guest — no login needed'}</p>
               <ul className="space-y-1">
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>လုပ်ငန်းရှာဖွေ + ဖုန်းဆက်</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>ဈေးနှုန်း ကြည့်/တင်</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>လုပ်ငန်းတင် (Admin စစ်ပြီးမှ ပေါ်)</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>Chat (နာမည်ပေးပြီး ပြော)</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>ဆီဆိုင် လမ်းညွှန်</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>သတင်း/ပွဲ ကြည့်</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'လုပ်ငန်းရှာဖွေ + ဖုန်းဆက်' : 'Search businesses + call'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'ဈေးနှုန်း ကြည့်/တင်' : 'View / post prices'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'လုပ်ငန်းတင် (Admin စစ်ပြီးမှ ပေါ်)' : 'Add a business (shown after Admin review)'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'နာမည်ပေးပြီး စကားပြောနိုင်' : 'Chat with a guest name'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'ဆီဆိုင် လမ်းညွှန်' : 'Fuel station guide'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'သတင်း/ပွဲ ကြည့်' : 'Read news / events'}</li>
               </ul>
             </div>
             <div className="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1.5">
               <p className="text-sm font-display font-bold text-white">🔑 {lang === 'mm' ? 'Account ရှိရင် — အပေါ်က အားလုံး +' : 'With an account — all of the above +'}</p>
               <ul className="space-y-1">
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>Review ရေး + အဆင့်သတ်မှတ်</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>သိမ်းဆည်း (Saved)</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>အမှတ် + အမှတ်စာရင်း</li>
-                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>ပွဲတက်ရန် စာရင်းပေးခြင်း</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'Review ရေး + အဆင့်သတ်မှတ်' : 'Write reviews + ratings'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'နှစ်သက်ရာ သိမ်းဆည်းနိုင်' : 'Save favourites'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'အမှတ် + အမှတ်စာရင်း' : 'Points + points history'}</li>
+                <li className="text-xs text-white/60 font-myanmar flex items-start gap-2"><span className="text-brand-400 mt-0.5">•</span>{lang === 'mm' ? 'ပွဲတက်ရန် စာရင်းပေးခြင်း' : 'RSVP to events'}</li>
               </ul>
             </div>
           </div>
           <Link to="/help" className="inline-flex items-center gap-1 text-sm font-display font-bold text-brand-300 hover:text-brand-200">
             {lang === 'mm' ? 'အပြည့်အစုံ ဖတ်ရန် → သုံးစွဲနည်း' : 'Read the full guide → How to Use'} <ChevronRight size={14} />
           </Link>
+          </>)}
         </div>
       </div>
 
@@ -795,7 +805,7 @@ export default function HomePage() {
         )
       ) : (
         <div>
-          <SectionHeader title="အမျိုးအစားများ" subtitle="Category" action="အားလုံး" onAction={() => navigate('/directory')} />
+          <SectionHeader title={lang === 'mm' ? 'အမျိုးအစားများ' : 'Categories'} action={lang === 'mm' ? 'အားလုံး' : 'See All'} onAction={() => navigate('/directory')} />
           {categoriesQ.isError && (
             <div className="px-4 mb-1.5"><StaleStrip onRetry={() => categoriesQ.refetch()} /></div>
           )}
@@ -985,7 +995,6 @@ export default function HomePage() {
         <div>
           <SectionHeader
             title={lang === 'mm' ? 'သိမ်းထားသော' : 'Saved Items'}
-            subtitle="Favorites"
             action={lang === 'mm' ? 'အားလုံး' : 'View all'}
             onAction={() => navigate('/saved')}
           />
@@ -1035,7 +1044,7 @@ export default function HomePage() {
 
       {/* Featured Listings — header stays even when empty (A16) */}
       <div>
-        <SectionHeader title="Featured လုပ်ငန်းများ" subtitle="Highlighted businesses" action="အားလုံး" onAction={() => navigate('/directory?featured=true')} />
+        <SectionHeader title={lang === 'mm' ? 'Featured လုပ်ငန်းများ' : 'Featured Listings'} action={lang === 'mm' ? 'အားလုံး' : 'See All'} onAction={() => navigate('/directory?featured=true')} />
         <div className="px-4 space-y-2">
           {featuredQ.isError && featured.length > 0 && (
             <StaleStrip onRetry={() => featuredQ.refetch()} />
@@ -1046,13 +1055,13 @@ export default function HomePage() {
               ? featured.map(l => <ListingCard key={l.id} listing={l} compact bookmarked={featuredBookmarked?.has?.(l.id)} />)
               : featuredQ.isError
                 ? <SectionFailed onRetry={() => featuredQ.refetch()} />
-                : <p className="text-white/50 text-sm font-myanmar text-center py-4">Featured လုပ်ငန်း မရှိသေးပါ</p>}
+                : <p className="text-white/50 text-sm font-myanmar text-center py-4">{lang === 'mm' ? 'Featured လုပ်ငန်း မရှိသေးပါ' : 'No featured listings yet'}</p>}
         </div>
       </div>
 
       {/* News & Events — header stays even when empty (A16) */}
       <div>
-        <SectionHeader title="သတင်းနှင့် ဖြစ်ရပ်များ" subtitle="News & Events" action="အားလုံး" onAction={() => navigate('/news')} />
+        <SectionHeader title={lang === 'mm' ? 'သတင်းနှင့် ဖြစ်ရပ်များ' : 'News & Events'} action={lang === 'mm' ? 'အားလုံး' : 'See All'} onAction={() => navigate('/news')} />
         <div className="px-4 space-y-3">
           {postsQ.isError && posts.length > 0 && (
             <StaleStrip onRetry={() => postsQ.refetch()} />
@@ -1063,16 +1072,17 @@ export default function HomePage() {
               ? posts.slice(0, 4).map(p => <PostCard key={p.id} post={p} bookmarked={postsBookmarked?.has?.(p.id)} />)
               : postsQ.isError
                 ? <SectionFailed onRetry={() => postsQ.refetch()} />
-                : <p className="text-white/50 text-sm font-myanmar text-center py-4">သတင်း မရှိသေးပါ</p>}
+                : <p className="text-white/50 text-sm font-myanmar text-center py-4">{lang === 'mm' ? 'သတင်း မရှိသေးပါ' : 'No news yet'}</p>}
         </div>
       </div>
 
-      {/* Upcoming Events — header stays even when empty (A16) */}
+      {/* Upcoming Events — header stays even when empty (A16).
+          v9.46: single-slot — inline below 1024, right rail above. */}
+      <RightRailSlot>
       <div>
         <SectionHeader
-          title="လာမည့် ဖြစ်ရပ်များ"
-          subtitle="Upcoming Events"
-          action="Calendar"
+          title={lang === 'mm' ? 'လာမည့် ဖြစ်ရပ်များ' : 'Upcoming Events'}
+          action={lang === 'mm' ? 'ပြက္ခဒိန်' : 'Calendar'}
           onAction={() => navigate('/calendar')}
         />
         <div className="px-4 space-y-2">
@@ -1118,6 +1128,15 @@ export default function HomePage() {
                 : <p className="text-white/50 text-sm font-myanmar text-center py-4">လာမည့် ဖြစ်ရပ် မရှိသေးပါ</p>}
           </div>
         </div>
+      </RightRailSlot>
+
+      {/* v9.46 right rail only (>=1024): compact featured list from
+          the SAME featured data already on the page (no extra
+          fetch, centre cards stay) + emergency card. */}
+      <RightRailSlot railOnly>
+        <FeaturedRailCard items={featured} />
+        <EmergencyRailCard />
+      </RightRailSlot>
 
       <div className="h-4" />
 

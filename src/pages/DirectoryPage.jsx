@@ -12,6 +12,8 @@ import { useAppConfig } from '../contexts/AppConfigContext'
 import { useLang } from '../contexts/LangContext'
 import { buildOrFilter } from '../lib/myanmarSearch'
 import LoadRing from '../components/LoadRing'
+import { LeftRailSlot, RightRailSlot, GenericRightRail, FeaturedRailCard, EmergencyRailCard } from '../components/DesktopRails'
+import ResultsMap from '../components/ResultsMap'
 // v9.35: the list ring is the shared LoadRing (also used by the Home
 // Hero top-5 strip) — kept re-exported under its old name so existing
 // imports keep working.
@@ -1357,6 +1359,8 @@ export default function DirectoryPage() {
   if (!selectedCategory && !featuredOnly) {
     return (
       <div className="pb-8">
+        {/* v9.46: right rail only >=1024 (shared events/featured/emergency). */}
+        <RightRailSlot railOnly><GenericRightRail /></RightRailSlot>
         <div className="sticky top-[var(--header-h)] z-40 bg-[#140020] border-b border-white/10">
           <div className="px-4 py-4">
             <h1 className="font-display font-bold text-lg text-white">📂 အမျိုးအစားများ</h1>
@@ -1396,9 +1400,6 @@ export default function DirectoryPage() {
                   <span className="text-2xl flex-shrink-0">{cat.icon}</span>
                   <div className="text-left min-w-0 flex-1 overflow-hidden">
                     <p className="font-display font-semibold text-white truncate">{lang === 'mm' ? (cat.name_mm || cat.name) : cat.name}</p>
-                    {(lang === 'mm' ? cat.name : cat.name_mm) && (
-                      <p className="text-[10px] text-white/60 font-myanmar truncate">{lang === 'mm' ? cat.name : cat.name_mm}</p>
-                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 ml-2">
@@ -1430,6 +1431,7 @@ export default function DirectoryPage() {
     const levelIcon = levelCat.icon || selectedCategory.icon
     return (
       <div className="pb-8">
+        <RightRailSlot railOnly><GenericRightRail /></RightRailSlot>
         <div className="sticky top-[var(--header-h)] z-40 bg-[#140020] border-b border-white/10">
           <div className="px-4 py-3">
             <button onClick={goBack} className="flex items-center gap-2 mb-2 py-2 px-2 -ml-2 text-white/60 hover:text-white">
@@ -1495,9 +1497,6 @@ export default function DirectoryPage() {
                     <span className="text-2xl flex-shrink-0">{sub.icon}</span>
                     <div className="text-left min-w-0 flex-1 overflow-hidden">
                       <p className="font-display font-semibold text-white truncate">{lang === 'mm' ? (sub.name_mm || sub.name) : sub.name}</p>
-                      {(lang === 'mm' ? sub.name : sub.name_mm) && (
-                        <p className="text-[10px] text-white/60 font-myanmar truncate">{lang === 'mm' ? sub.name : sub.name_mm}</p>
-                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 ml-2">
@@ -1522,6 +1521,14 @@ export default function DirectoryPage() {
   // Render Listings Level
   return (
     <div className="flex flex-col min-h-full">
+      {/* v9.46: right rail only >=1024 — map of the rows already
+          loaded (no extra query) + featured among them. */}
+      <RightRailSlot railOnly>
+        <ResultsMap points={listings} />
+        {listings.some(l => l.is_featured)
+          ? <FeaturedRailCard items={listings.filter(l => l.is_featured)} />
+          : <EmergencyRailCard />}
+      </RightRailSlot>
       <div className="sticky top-[var(--header-h)] z-40 bg-[#140020] border-b border-white/10 px-4 py-3 space-y-3">
         <button onClick={goBack} className="flex items-center gap-2 py-2 px-2 -ml-2 text-white/60 hover:text-white">
           <ChevronRight size={16} className="rotate-180" />
@@ -1566,8 +1573,11 @@ export default function DirectoryPage() {
           )}
         </div>
 
-        {/* Quick filter row */}
-        <div className="flex flex-wrap items-center gap-2 pb-1 w-full">
+        {/* Quick filter row — v9.46: single-slot, chips on phone,
+            left-rail filter stack >=768 (same controls/state). */}
+        <LeftRailSlot>
+        <p className="hidden md:block font-display font-bold text-sm text-white mb-2">{lang === 'mm' ? 'စစ်ထုတ်ရန်' : 'Filters'}</p>
+        <div className="flex flex-wrap items-center gap-2 pb-1 w-full md:flex-col md:items-stretch">
           <button
             onClick={() => setVerifiedOnly(v => !v)}
             className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-semibold border transition-all ${
@@ -1585,7 +1595,7 @@ export default function DirectoryPage() {
             <select
               value={city}
               onChange={e => setCity(e.target.value)}
-              className={`appearance-none pl-3 pr-7 py-2.5 rounded-full text-xs font-semibold border outline-none transition-colors cursor-pointer ${
+              className={`appearance-none pl-3 pr-7 py-2.5 rounded-full md:w-full text-xs font-semibold border outline-none transition-colors cursor-pointer ${
                 city !== 'All'
                   ? 'border-gold-500/40 text-gold-400'
                   : 'bg-white/5 border-white/10 text-white/60'
@@ -1609,7 +1619,7 @@ export default function DirectoryPage() {
               value={sort}
               onChange={e => setSort(e.target.value)}
               aria-label="စီရန်"
-              className="appearance-none pl-3 pr-7 py-2.5 rounded-full text-xs font-semibold border outline-none transition-colors cursor-pointer bg-white/5 border-white/10 text-white/60"
+              className="appearance-none pl-3 pr-7 py-2.5 rounded-full md:w-full text-xs font-semibold border outline-none transition-colors cursor-pointer bg-white/5 border-white/10 text-white/60"
               style={{ backgroundColor: 'rgba(255,255,255,0.05)', fontFamily: 'Pyidaungsu, DM Sans, sans-serif' }}
             >
               <option value="rating" style={{ backgroundColor: '#1a0030' }}>⭐ Rating အမြင့်</option>
@@ -1625,6 +1635,7 @@ export default function DirectoryPage() {
             </button>
           )}
         </div>
+        </LeftRailSlot>
         </div>
       </div>
 

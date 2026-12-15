@@ -235,6 +235,8 @@ describe('v9.26: resume skips by index (render)', () => {
     // The preview button now offers resume from row 2.
     expect(screen.getByText(/Resume import — row/)).toBeTruthy()
     // The earning line renders with the preview (points fix, live).
+    // v9.46: the explanation sits under the ⓘ InfoTip — tap it open.
+    for (const btn of screen.getAllByTestId('info-tip-btn')) fireEvent.click(btn)
     expect(screen.getByText(/အမှတ် \+10 ရပြီး/)).toBeTruthy()
     expect(screen.getByText(/\+20 ထပ်ရမည်/)).toBeTruthy()
     fireEvent.click(screen.getByText(/Resume import — row/))

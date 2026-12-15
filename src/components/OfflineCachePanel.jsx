@@ -6,6 +6,7 @@ import { useLang } from '../contexts/LangContext'
 import { useQueryClient } from '@tanstack/react-query'
 import { confirmDialog } from '../lib/confirmDialog'
 import { showSuccess } from '../lib/toast'
+import InfoTip from './InfoTip'
 
 export default function OfflineCachePanel() {
   const { lang } = useLang()
@@ -197,12 +198,12 @@ export default function OfflineCachePanel() {
             )}
           </div>
 
-          {/* Info */}
-          <p className="text-[9px] text-white/60 font-myanmar pt-1">
-            💡 {lang === 'mm'
+          {/* Info — explanation under ⓘ (2026-12-14 rule) */}
+          <div className="pt-1">
+            <InfoTip lang={lang} text={lang === 'mm'
               ? 'Data တွေ localStorage မှာ သိမ်းထားသည်။ Offline ဖြစ်ရင် ဒီ Data တွေ ပြပါမည်။'
-              : 'Data stored in localStorage. When offline, this data is shown.'}
-          </p>
+              : 'Data stored in localStorage. When offline, this data is shown.'} />
+          </div>
         </div>
       )}
     </div>

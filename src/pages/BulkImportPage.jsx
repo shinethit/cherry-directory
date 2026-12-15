@@ -10,6 +10,7 @@ import { showError, showSuccess } from '../lib/toast'
 import { parseCSV } from '../lib/csv'
 import { mapSm3Category } from '../lib/sm3CategoryMap.js'
 import { beginLongTask, endLongTask } from '../lib/longTask.js'
+import InfoTip from '../components/InfoTip'
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024 // 2MB
 
@@ -678,8 +679,7 @@ export default function BulkImportPage() {
           <ArrowLeft size={18} className="text-white" />
         </button>
         <div>
-          <h1 className="font-display font-bold text-lg text-white">Bulk Import</h1>
-          <p className="text-[10px] text-white/60">CSV ဖြင့် လုပ်ငန်းများ တစ်ပြိုင်တည်း ထည့်သွင်းမည်</p>
+          <h1 className="font-display font-bold text-lg text-white flex items-center gap-1">Bulk Import<InfoTip text="CSV ဖြင့် လုပ်ငန်းများ တစ်ပြိုင်တည်း ထည့်သွင်းမည်" /></h1>
         </div>
       </div>
 
@@ -791,7 +791,7 @@ export default function BulkImportPage() {
             </button>
             {/* v9.26: imported shops DO earn points — +10 on import via
                 the submit trigger, +20 more when an admin approves them. */}
-            <p className="text-[10px] text-white/60 font-myanmar text-center">Import လုပ်တဲ့ ဆိုင်တိုင်းအတွက် အမှတ် +10 ရပြီး၊ Admin အတည်ပြုပြီးရင် +20 ထပ်ရမည်</p>
+            <div className="flex justify-center"><InfoTip text="Import လုပ်တဲ့ ဆိုင်တိုင်းအတွက် အမှတ် +10 ရပြီး၊ Admin အတည်ပြုပြီးရင် +20 ထပ်ရမည်" /></div>
             {importing && (
               <button onClick={handleCancelImport} className="btn-ghost w-full text-sm">
                 Import ရပ်မည် (ထည့်ပြီးသားများ ကျန်မည်)

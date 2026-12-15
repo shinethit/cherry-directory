@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useSEO } from '../hooks/useSEO'
 import { confirmDialog } from '../lib/confirmDialog'
 import { showError } from '../lib/toast'
+import InfoTip from '../components/InfoTip'
 
 // ─── Station Card ────────────────────────────────────────────────────────────
 function StationCard({ station, lang, allFuelTypes }) {
@@ -668,22 +669,19 @@ export default function FuelPage() {
       )}
 
       {/* About this page */}
-      <div className="mx-4 mt-6 card-dark rounded-2xl p-4 bg-white/5 border border-white/8">
-        <p className="text-xs font-display font-bold text-white/50 uppercase tracking-wider mb-3">
+      <div className="mx-4 mt-6 flex items-center gap-1">
+        <p className="text-xs font-display font-bold text-white/50 uppercase tracking-wider">
           {lang === 'mm' ? 'ဤစာမျက်နှာအကြောင်း' : 'About this page'}
         </p>
-        <div className="space-y-2">
+        <InfoTip lang={lang}>
           {[
             { mm:'ဓာတ်ဆီဆိုင်များ၏ လိပ်စာ၊ မြို့နယ် နှင့် ဖုန်းနံပါတ်များကို ကြည့်နိုင်သည်',  en:'See station addresses, townships and phone numbers' },
             { mm:'ဆိုင်ဖွင့်ချိန် နှင့် မှတ်ချက်များကို ကြည့်နိုင်သည်', en:'Check operating hours and notes' },
             { mm:'ဆိုင်တစ်ခုစီတွင် ရောင်းချသော ဆီအမျိုးအစားများကို ကြည့်နိုင်သည်', en:'See which fuel types each station sells' },
           ].map((s, i) => (
-            <div key={i} className="flex items-start gap-2.5">
-              <span className="w-5 h-5 rounded-full bg-brand-600/40 text-brand-300 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{i+1}</span>
-              <p className="text-xs text-white/50 font-myanmar">{lang === 'mm' ? s.mm : s.en}</p>
-            </div>
+            <span key={i} className="block">{i+1}. {lang === 'mm' ? s.mm : s.en}</span>
           ))}
-        </div>
+        </InfoTip>
       </div>
 
       {showManage && (

@@ -8,6 +8,7 @@ import { useLang } from '../contexts/LangContext'
 import { usePoints } from '../hooks/usePoints'
 import { confirmDialog } from '../lib/confirmDialog'
 import { showError } from '../lib/toast'
+import InfoTip from '../components/InfoTip'
 import { formatMMTTime } from '../lib/myanmarDate'
 import { buildOptimisticMessage, appendMessageDedup } from '../lib/chatMessages'
 
@@ -737,9 +738,9 @@ export default function ChatPage() {
                 Cancel
               </button>
             </div>
-            <p className="text-[10px] text-white/60 mt-3 text-center font-myanmar">
-              Login လုပ်ပါက နာမည်ကို automatically သုံးမည်
-            </p>
+            <div className="mt-3 flex justify-center">
+              <InfoTip text="Login လုပ်ပါက နာမည်ကို automatically သုံးမည်" />
+            </div>
           </div>
         </div>
       )}

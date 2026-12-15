@@ -29,7 +29,7 @@ export default function AnnouncementBanner() {
 
   return (
     <div className="relative bg-gradient-to-r from-amber-600/20 to-amber-500/10 border-b border-amber-500/30">
-      <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+      <div className="max-w-7xl md:max-w-[1320px] min-[1440px]:max-w-[1388px] mx-auto px-4 md:px-5 py-2 flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-amber-300 text-sm font-myanmar leading-relaxed">📢 {current.content}</p>
           {announcements.length > 1 && (

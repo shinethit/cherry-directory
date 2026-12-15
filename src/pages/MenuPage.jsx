@@ -10,6 +10,7 @@ import { uploadImage, getOptimizedUrl } from '../lib/cloudinary'
 import { ImageUploader } from '../components/UI'
 import { confirmDialog } from '../lib/confirmDialog'
 import { showError } from '../lib/toast'
+import { useLang } from '../contexts/LangContext'
 
 function PriceDisplay({ price, priceMax }) {
   if (!price) return <span className="text-white/60 text-xs font-myanmar">ဈေးနှုန်း ဆိုင်တွင် မေးပါ</span>
@@ -22,6 +23,7 @@ function PriceDisplay({ price, priceMax }) {
 }
 
 function MenuItem({ item, canEdit, onEdit, onDelete, onMoveUp, onMoveDown, isFirst, isLast }) {
+  const { lang } = useLang()
   return (
     <div className={`flex gap-3 p-3 rounded-xl transition-colors ${item.is_available ? '' : 'opacity-50'}`}>
       {item.image_url && (
@@ -32,8 +34,7 @@ function MenuItem({ item, canEdit, onEdit, onDelete, onMoveUp, onMoveDown, isFir
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-sm font-display font-semibold text-white">{item.name || item.name_mm}</p>
-            {item.name_mm && item.name && item.name_mm !== item.name && <p className="text-[10px] text-white/50 font-myanmar">{item.name_mm}</p>}
+            <p className="text-sm font-display font-semibold text-white">{lang === 'mm' ? (item.name_mm || item.name) : (item.name || item.name_mm)}</p>
             {item.unit && <p className="text-[9px] text-white/60 mt-0.5">({item.unit})</p>}
             {item.description && <p className="text-xs text-white/60 mt-0.5 font-myanmar line-clamp-2">{item.description}</p>}
             <div className="mt-1.5">
