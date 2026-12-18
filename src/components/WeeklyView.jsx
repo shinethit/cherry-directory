@@ -1,6 +1,7 @@
 import { mmtParts, MY_MONTHS, MY_WEEKDAYS } from '../lib/myanmarDate'
 import { myanmarDateFor, formatMyanmarLunarShort } from '../lib/myanmarCalendar'
 import { marketTownIndex, marketTownName, holidayNameFor, TAUNGGYI_INDEX } from '../lib/calendarOverlays'
+import { myanmarDayInfoFor, NAGA_LABEL } from '../lib/myanmarAstro'
 
 // Hardcoded English names — the grid is built from local Dates, and
 // toLocaleDateString('en-US') is dropped for consistency with the
@@ -24,8 +25,8 @@ function isSameDay(a, b) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
-export default function WeeklyView({ events = [], selected, setSelected, lang = 'mm', overlays = { market: false, myanmar: false, holidays: false } }) {
-  const anyOverlay = overlays.market || overlays.myanmar || overlays.holidays
+export default function WeeklyView({ events = [], selected, setSelected, lang = 'mm', overlays = { market: false, myanmar: false, holidays: false, sabbath: false, yatYaza: false, naga: false } }) {
+  const anyOverlay = overlays.market || overlays.myanmar || overlays.holidays || overlays.sabbath || overlays.yatYaza || overlays.naga
   const weekStart = new Date(selected)
   weekStart.setDate(selected.getDate() - selected.getDay())
 
@@ -117,6 +118,27 @@ export default function WeeklyView({ events = [], selected, setSelected, lang = 
               }
               if (holiday) {
                 segments.push(<span key="holiday" className="text-red-400">{holiday}</span>)
+              }
+              // v9.49 add-on facts on the same wrapping line.
+              const info = (overlays.sabbath || overlays.yatYaza || overlays.naga) ? myanmarDayInfoFor(gy, gm, gd) : null
+              if (info && overlays.sabbath && (info.sabbath.isSabbath || info.sabbath.isSabbathEve)) {
+                segments.push(
+                  <span key="sabbath" className="text-teal-300">
+                    {info.sabbath.isSabbath ? (lang === 'mm' ? 'ဥပုသ်နေ့' : 'Sabbath day') : (lang === 'mm' ? 'အဖိတ်နေ့' : 'Sabbath eve')}
+                  </span>
+                )
+              }
+              if (info && overlays.yatYaza) {
+                if (info.astro.yatYaza) segments.push(<span key="yaza" className="text-emerald-400">{lang === 'mm' ? 'ရက်ရာဇာ' : 'Yat Yaza'}</span>)
+                if (info.astro.pyathada === 'full') segments.push(<span key="pyathada" className="text-rose-400">{lang === 'mm' ? 'ပြဿဒါး' : 'Pyathada'}</span>)
+                if (info.astro.pyathada === 'afternoon') segments.push(<span key="pyathada-pm" className="text-rose-400">{lang === 'mm' ? 'မွန်းလွဲ ပြဿဒါး' : 'Pyathada (afternoon only)'}</span>)
+              }
+              if (info && overlays.naga) {
+                segments.push(
+                  <span key="naga" className="text-sky-300">
+                    {(lang === 'mm' ? 'နဂါးခေါင်း ' : 'Naga head ') + `${NAGA_LABEL[info.naga].arrow} ${lang === 'mm' ? NAGA_LABEL[info.naga].my : NAGA_LABEL[info.naga].en}`}
+                  </span>
+                )
               }
               if (segments.length === 0) return null
               return (

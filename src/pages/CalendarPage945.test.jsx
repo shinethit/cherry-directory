@@ -94,8 +94,11 @@ function renderCalendar() {
   )
 }
 
+// v9.49: the chips themselves are tapped (aria-pressed), no switch
+// semantics; six chips — market/myanmar/holidays/sabbath ON by
+// default, yatYaza/naga OFF.
 function switches() {
-  return screen.getAllByRole('switch')
+  return [...document.querySelectorAll('[data-calendar-chip]')]
 }
 
 beforeEach(() => {
@@ -113,11 +116,14 @@ afterEach(() => {
 })
 
 describe('v9.45 (A) OVERLAYS — defaults all ON, exact April 2027 facts', () => {
-  it('three chips, all aria-checked, panel + subtitle + legend exact', async () => {
+  it('six tap chips, defaults on/on/on/on/off/off, panel + subtitle + legend exact', async () => {
     renderCalendar()
     const chips = switches()
-    expect(chips.length).toBe(3)
-    expect(chips.map(c => c.getAttribute('aria-checked'))).toEqual(['true', 'true', 'true'])
+    expect(chips.length).toBe(6)
+    expect(chips.map(c => c.getAttribute('data-calendar-chip')))
+      .toEqual(['market', 'myanmar', 'holidays', 'sabbath', 'yatYaza', 'naga'])
+    expect(chips.map(c => c.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'true', 'false', 'false'])
+    expect(screen.queryAllByRole('switch')).toEqual([])
     expect(screen.getAllByText('ဈေးနေ့').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('မြန်မာပြက္ခဒိန်')).toBeTruthy()
     expect(screen.getAllByText('ရုံးပိတ်ရက်').length).toBeGreaterThanOrEqual(1)
@@ -174,21 +180,21 @@ describe('v9.45 (A) OVERLAYS — defaults all ON, exact April 2027 facts', () =>
 })
 
 describe('v9.45 (B) TOGGLES — persistence, corrupt storage, all-off', () => {
-  it('toggling persists to cd_cal_overlays and flips aria-checked', async () => {
+  it('toggling persists to cd_cal_overlays and flips aria-pressed', async () => {
     renderCalendar()
     fireEvent.click(switches()[0])
-    expect(switches()[0].getAttribute('aria-checked')).toBe('false')
+    expect(switches()[0].getAttribute('aria-pressed')).toBe('false')
     expect(JSON.parse(window.localStorage.getItem('cd_cal_overlays')))
-      .toEqual({ market: false, myanmar: true, holidays: true })
+      .toEqual({ market: false, myanmar: true, holidays: true, sabbath: true, yatYaza: false, naga: false })
     // Market legend/panel gone, others stay.
     expect(screen.queryByText(/တောင်ကြီး ဈေးနေ့/)).toBeNull()
     expect(screen.getByText(/ရုံးပိတ်ရက် — သင်္ကြန်အကျနေ့/)).toBeTruthy()
   }, 20000)
 
   it('stored all-off renders as before: no legend/subtitle/panel/cell-height', async () => {
-    window.localStorage.setItem('cd_cal_overlays', JSON.stringify({ market: false, myanmar: false, holidays: false }))
+    window.localStorage.setItem('cd_cal_overlays', JSON.stringify({ market: false, myanmar: false, holidays: false, sabbath: false, yatYaza: false, naga: false }))
     const { container } = renderCalendar()
-    expect(switches().map(c => c.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false'])
+    expect(switches().map(c => c.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false', 'false', 'false'])
     expect(screen.queryByText('လပြည့်')).toBeNull()
     expect(screen.queryByText('Event ရှိသောနေ့')).toBeNull()
     expect(screen.queryByText(/မြန်မာ ၁၃၈၈/)).toBeNull()
@@ -205,20 +211,20 @@ describe('v9.45 (B) TOGGLES — persistence, corrupt storage, all-off', () => {
     expect(container.innerHTML).not.toContain('h-1 flex-wrap')
   }, 20000)
 
-  it('corrupt storage falls back to all-ON defaults', async () => {
+  it('corrupt storage falls back to the defaults', async () => {
     window.localStorage.setItem('cd_cal_overlays', '{not json')
     renderCalendar()
-    expect(switches().map(c => c.getAttribute('aria-checked'))).toEqual(['true', 'true', 'true'])
+    expect(switches().map(c => c.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'true', 'false', 'false'])
     cleanup()
     window.localStorage.setItem('cd_cal_overlays', JSON.stringify({ market: 'yes' }))
     renderCalendar()
-    expect(switches().map(c => c.getAttribute('aria-checked'))).toEqual(['true', 'true', 'true'])
+    expect(switches().map(c => c.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'true', 'false', 'false'])
   }, 20000)
 
   it('partial stored value honours booleans, defaults the rest', async () => {
     window.localStorage.setItem('cd_cal_overlays', JSON.stringify({ holidays: false }))
     renderCalendar()
-    expect(switches().map(c => c.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false'])
+    expect(switches().map(c => c.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'false', 'true', 'false', 'false'])
     expect(screen.queryByText(/ရုံးပိတ်ရက် —/)).toBeNull()
   }, 20000)
 })
@@ -228,7 +234,7 @@ describe('v9.45 (C) HELP — ပြက္ခဒိန် သုံးနည်�
     render(<MemoryRouter initialEntries={['/help']}><HelpPage /></MemoryRouter>)
     expect(screen.getByText('ပြက္ခဒိန် သုံးနည်း')).toBeTruthy()
     expect(screen.queryByText('Event Calendar သုံးနည်း')).toBeNull()
-    expect(screen.getByText(/အပေါ်က ခလုတ် သုံးခုဖြင့် ဈေးနေ့၊ မြန်မာရက်စွဲနှင့် ရုံးပိတ်ရက်များကို ဖွင့်\/ပိတ် ကြည့်နိုင်သည်/)).toBeTruthy()
+    expect(screen.getByText(/အပေါ်က ခလုတ် ခြောက်ခုဖြင့် ဈေးနေ့၊ မြန်မာရက်စွဲ၊ ရုံးပိတ်ရက်၊ ဥပုသ်/)).toBeTruthy()
     expect(screen.getByText(/ရက်စွဲ အနီရောင် ဆိုရင် ရုံးပိတ်ရက်၊ ရွှေရောင် အစက်က လပြည့်၊ အဝိုင်းက လကွယ်/)).toBeTruthy()
     expect(screen.getByText(/ရုံးပိတ်ရက်များသည် တရားဝင် ကြေညာချက်အတိုင်း ဖြစ်ပြီး/)).toBeTruthy()
   })

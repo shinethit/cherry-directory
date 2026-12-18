@@ -193,3 +193,29 @@ export function holidayNameFor(gy, gm, gd, isMy) {
 export function isPublicHoliday(gy, gm, gd) {
   return holidayNameFor(gy, gm, gd, true) !== null
 }
+
+// ── Overlay chip preferences ────────────────────────────────────
+// v9.49: six tap chips. Market / Myanmar / holidays / ဥပုသ် default
+// ON; the two traditional-belief chips (ရက်ရာဇာ/ပြဿဒါး,
+// နဂါးခေါင်း) default OFF. A stored 9.45 three-key value keeps its
+// three choices and takes the new defaults for the rest;
+// corrupt/absent storage falls back to the defaults.
+export const DEFAULT_CALENDAR_OVERLAYS = {
+  market: true, myanmar: true, holidays: true,
+  sabbath: true, yatYaza: false, naga: false,
+}
+
+export function parseCalendarOverlays(raw) {
+  try {
+    if (!raw) return { ...DEFAULT_CALENDAR_OVERLAYS }
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_CALENDAR_OVERLAYS }
+    const next = { ...DEFAULT_CALENDAR_OVERLAYS }
+    for (const key of Object.keys(DEFAULT_CALENDAR_OVERLAYS)) {
+      if (typeof parsed[key] === 'boolean') next[key] = parsed[key]
+    }
+    return next
+  } catch {
+    return { ...DEFAULT_CALENDAR_OVERLAYS }
+  }
+}

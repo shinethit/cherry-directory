@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, MapPin, Clock, CheckCircle, Star, Plus, Edit3, LayoutGrid, List, Store, Moon, Flag } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, Clock, CheckCircle, Star, Plus, Edit3, LayoutGrid, List, Store, Moon, Flag, Flower2, Compass } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { withTimeout } from '../lib/withTimeout'
 import { useAuth } from '../contexts/AuthContext'
@@ -12,7 +12,9 @@ import { getCountdown } from '../lib/countdown'
 import { mmtParts, formatMyanmarDate, toMyanmarDigits } from '../lib/myanmarDate'
 import { safeGet, safeSet } from '../lib/safeStorage'
 import { myanmarDateFor, formatMyanmarLunarDate, myanmarMonthSubtitle } from '../lib/myanmarCalendar'
-import { marketTownIndex, marketTownName, marketTownPanelName, holidayNameFor, TAUNGGYI_INDEX } from '../lib/calendarOverlays'
+import { marketTownIndex, marketTownName, marketTownPanelName, holidayNameFor, TAUNGGYI_INDEX, parseCalendarOverlays } from '../lib/calendarOverlays'
+import { myanmarDayInfoFor, NAGA_LABEL } from '../lib/myanmarAstro'
+import InfoTip from '../components/InfoTip'
 import { showError, showSuccess } from '../lib/toast'
 import WeeklyView from '../components/WeeklyView'
 import { RightRailSlot } from '../components/DesktopRails'
@@ -25,25 +27,30 @@ const EN_WEEKDAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'
 const MM_DAYS   = ['တ','လ','အ','ဗ','က','သ','နွ']
 const EN_DAYS   = ['Su','Mo','Tu','We','Th','Fr','Sa']
 
-// v9.45: calendar overlays (market day / Myanmar calendar / public
-// holidays) on the existing calendar — three toggles, all ON by
-// default, persisted per-device via safeStorage (works logged out).
-// Corrupt/absent storage falls back to the defaults.
-const DEFAULT_OVERLAYS = { market: true, myanmar: true, holidays: true }
+// v9.45 calendar overlays, v9.49 six tap chips: market / Myanmar
+// calendar / public holidays / ဥပုသ် ON by default, the two
+// traditional-belief chips (ရက်ရာဇာ/ပြဿဒါး, နဂါးခေါင်း) OFF.
+// Persisted per-device via safeStorage (works logged out); a stored
+// 9.45 three-key value keeps its choices (parseCalendarOverlays).
 function loadOverlays() {
-  try {
-    const raw = safeGet('cd_cal_overlays')
-    if (!raw) return { ...DEFAULT_OVERLAYS }
-    const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_OVERLAYS }
-    return {
-      market: typeof parsed.market === 'boolean' ? parsed.market : true,
-      myanmar: typeof parsed.myanmar === 'boolean' ? parsed.myanmar : true,
-      holidays: typeof parsed.holidays === 'boolean' ? parsed.holidays : true,
-    }
-  } catch {
-    return { ...DEFAULT_OVERLAYS }
-  }
+  return parseCalendarOverlays(safeGet('cd_cal_overlays'))
+}
+
+// v9.49: labels for the add-on facts, one place for cells, aria
+// labels and the selected-day panel.
+function sabbathLabelFor(info, lang) {
+  if (!info) return null
+  if (info.sabbath.isSabbath) return lang === 'mm' ? 'ဥပုသ်နေ့' : 'Sabbath day'
+  if (info.sabbath.isSabbathEve) return lang === 'mm' ? 'အဖိတ်နေ့' : 'Sabbath eve'
+  return null
+}
+function astroLabelsFor(info, lang) {
+  if (!info) return []
+  const labels = []
+  if (info.astro.yatYaza) labels.push(lang === 'mm' ? 'ရက်ရာဇာ' : 'Yat Yaza')
+  if (info.astro.pyathada === 'full') labels.push(lang === 'mm' ? 'ပြဿဒါး' : 'Pyathada')
+  if (info.astro.pyathada === 'afternoon') labels.push(lang === 'mm' ? 'မွန်းလွဲ ပြဿဒါး' : 'Pyathada (afternoon only)')
+  return labels
 }
 
 function isSameDay(a, b) {
@@ -319,7 +326,7 @@ export default function CalendarPage() {
   const [eventCats, setEventCats]   = useState([])
   const [selEventCat, setSelEventCat] = useState(null)
   const [overlays, setOverlays]     = useState(loadOverlays)
-  const anyOverlay = overlays.market || overlays.myanmar || overlays.holidays
+  const anyOverlay = overlays.market || overlays.myanmar || overlays.holidays || overlays.sabbath || overlays.yatYaza || overlays.naga
   function toggleOverlay(key) {
     setOverlays(prev => {
       const next = { ...prev, [key]: !prev[key] }
@@ -505,22 +512,29 @@ export default function CalendarPage() {
         </button>
       </div>
 
-      {/* ── v9.45 overlay toggles ── */}
-      <div className="px-4 mb-3 flex gap-2">
+      {/* ── Overlay tap chips (v9.45 three, v9.49 six) ──
+          The chip itself is tapped and changes colour — no switch
+          beside it. Fixed 3-column grid: two compact rows on a
+          phone, never horizontal scroll. */}
+      <div data-calendar-chips className="px-4 mb-3 grid grid-cols-3 gap-2">
         {[
           { key: 'market', icon: Store, label: lang === 'mm' ? 'ဈေးနေ့' : 'Market day' },
           { key: 'myanmar', icon: Moon, label: lang === 'mm' ? 'မြန်မာပြက္ခဒိန်' : 'Myanmar calendar' },
           { key: 'holidays', icon: Flag, label: lang === 'mm' ? 'ရုံးပိတ်ရက်' : 'Public holidays' },
+          { key: 'sabbath', icon: Flower2, label: lang === 'mm' ? 'ဥပုသ်' : 'Sabbath' },
+          { key: 'yatYaza', icon: Star, label: lang === 'mm' ? 'ရက်ရာဇာ/ပြဿဒါး' : 'Yat Yaza/Pyathada' },
+          { key: 'naga', icon: Compass, label: lang === 'mm' ? 'နဂါးခေါင်း' : 'Naga head' },
         ].map(chip => {
           const Icon = chip.icon
           const on = overlays[chip.key]
           return (
             <button
               key={chip.key}
-              role="switch"
-              aria-checked={on}
+              type="button"
+              data-calendar-chip={chip.key}
+              aria-pressed={on}
               onClick={() => toggleOverlay(chip.key)}
-              className={'flex-1 min-w-0 min-h-[40px] flex items-center justify-center gap-1 px-0.5 rounded-full text-[10px] leading-tight font-semibold border transition-colors ' + (on ? 'bg-brand-600/60 text-brand-200 border-brand-400/40' : 'bg-white/5 text-white/50 border-white/10')}
+              className={'min-w-0 min-h-[40px] flex items-center justify-center gap-1 px-0.5 rounded-full text-[10px] leading-tight font-semibold border transition-colors ' + (on ? 'bg-brand-600/60 text-brand-200 border-brand-400/40' : 'bg-white/5 text-white/50 border-white/10')}
             >
               <Icon size={12} className="flex-shrink-0" />
               <span className="text-center min-w-0 break-words">{chip.label}</span>
@@ -600,10 +614,15 @@ export default function CalendarPage() {
             const townIdx = anyOverlay ? marketTownIndex(gy, gm, gd) : -1
             const lunar = overlays.myanmar ? myanmarDateFor(gy, gm, gd) : null
             const holiday = overlays.holidays ? holidayNameFor(gy, gm, gd, lang === 'mm') : null
+            const dayInfo = (overlays.sabbath || overlays.yatYaza || overlays.naga) ? myanmarDayInfoFor(gy, gm, gd) : null
+            const isoDay = `${gy}-${String(gm).padStart(2, '0')}-${String(gd).padStart(2, '0')}`
             const ariaFacts = []
             if (overlays.market) ariaFacts.push(lang === 'mm' ? `${marketTownName(gy, gm, gd, true)} ဈေးနေ့` : `${marketTownName(gy, gm, gd, false)} market day`)
             if (lunar) ariaFacts.push(formatMyanmarLunarDate(lunar, lang === 'mm'))
             if (holiday) ariaFacts.push(holiday)
+            if (overlays.sabbath && sabbathLabelFor(dayInfo, lang)) ariaFacts.push(sabbathLabelFor(dayInfo, lang))
+            if (overlays.yatYaza) ariaFacts.push(...astroLabelsFor(dayInfo, lang))
+            if (overlays.naga && dayInfo) ariaFacts.push(lang === 'mm' ? `နဂါးခေါင်း ${NAGA_LABEL[dayInfo.naga].my}` : `Naga head ${NAGA_LABEL[dayInfo.naga].en}`)
 
             return (
               <button
@@ -642,9 +661,28 @@ export default function CalendarPage() {
                   </span>
                 )}
                 {/* Event dots — fixed-height spacer row in overlay
-                    mode so rows never jump; unchanged when all off. */}
+                    mode so rows never jump; unchanged when all off.
+                    v9.49 markers share this row (no extra cell row):
+                    teal dot = ဥပုသ်, teal ring = အဖိတ်, emerald
+                    diamond = ရက်ရာဇာ, rose square = ပြဿဒါး (hollow
+                    = afternoon only), arrow = နဂါးခေါင်း. */}
                 {anyOverlay ? (
-                  <div className="flex gap-0.5 mt-1 h-1 flex-wrap justify-center max-w-[28px]">
+                  <div className="flex gap-0.5 mt-1 h-[10px] items-center flex-wrap justify-center max-w-full">
+                    {dayInfo && overlays.sabbath && dayInfo.sabbath.isSabbath && (
+                      <span data-calendar-sabbath={isoDay} className="w-[7px] h-[7px] rounded-full bg-teal-300 shrink-0" />
+                    )}
+                    {dayInfo && overlays.sabbath && !dayInfo.sabbath.isSabbath && dayInfo.sabbath.isSabbathEve && (
+                      <span data-calendar-sabbath-eve={isoDay} className="w-[7px] h-[7px] rounded-full border-[1.5px] border-teal-300 shrink-0" />
+                    )}
+                    {dayInfo && overlays.yatYaza && dayInfo.astro.yatYaza && (
+                      <span data-calendar-yat-yaza={isoDay} className="w-[6px] h-[6px] rotate-45 bg-emerald-400 shrink-0" />
+                    )}
+                    {dayInfo && overlays.yatYaza && dayInfo.astro.pyathada && (
+                      <span data-calendar-pyathada={isoDay} data-pyathada-kind={dayInfo.astro.pyathada} className={`w-[6px] h-[6px] shrink-0 ${dayInfo.astro.pyathada === 'full' ? 'bg-rose-400' : 'border-[1.5px] border-rose-400'}`} />
+                    )}
+                    {dayInfo && overlays.naga && (
+                      <span data-calendar-naga={isoDay} aria-hidden="true" className="text-[9px] font-black leading-none text-sky-300">{NAGA_LABEL[dayInfo.naga].arrow}</span>
+                    )}
                     {dots.slice(0, 3).map((_, di) => (
                       <div
                         key={di}
@@ -698,6 +736,36 @@ export default function CalendarPage() {
               <span className="flex items-center gap-1">
                 <span className="text-red-400 font-semibold">15</span>
                 {lang === 'mm' ? 'ရုံးပိတ်ရက်' : 'Public holiday'}
+              </span>
+            )}
+            {overlays.sabbath && (
+              <span className="flex items-center gap-1">
+                <span className="w-[7px] h-[7px] rounded-full bg-teal-300" />
+                {lang === 'mm' ? 'ဥပုသ်နေ့' : 'Sabbath'}
+              </span>
+            )}
+            {overlays.sabbath && (
+              <span className="flex items-center gap-1">
+                <span className="w-[7px] h-[7px] rounded-full border-[1.5px] border-teal-300" />
+                {lang === 'mm' ? 'အဖိတ်နေ့' : 'Sabbath eve'}
+              </span>
+            )}
+            {overlays.yatYaza && (
+              <span className="flex items-center gap-1">
+                <span className="w-[6px] h-[6px] rotate-45 bg-emerald-400" />
+                {lang === 'mm' ? 'ရက်ရာဇာ' : 'Yat Yaza'}
+              </span>
+            )}
+            {overlays.yatYaza && (
+              <span className="flex items-center gap-1">
+                <span className="w-[6px] h-[6px] bg-rose-400" />
+                {lang === 'mm' ? 'ပြဿဒါး' : 'Pyathada'}
+              </span>
+            )}
+            {overlays.naga && (
+              <span className="flex items-center gap-1">
+                <span className="text-sky-300 font-black">↑</span>
+                {lang === 'mm' ? 'နဂါးခေါင်း အရပ်' : 'Naga head direction'}
               </span>
             )}
             <span className="flex items-center gap-1">
@@ -765,6 +833,12 @@ export default function CalendarPage() {
           const sm = selected.getMonth() + 1
           const sd = selected.getDate()
           const selHoliday = overlays.holidays ? holidayNameFor(sy, sm, sd, lang === 'mm') : null
+          const selInfo = (overlays.sabbath || overlays.yatYaza || overlays.naga) ? myanmarDayInfoFor(sy, sm, sd) : null
+          const selSabbath = overlays.sabbath ? sabbathLabelFor(selInfo, lang) : null
+          const selAstro = overlays.yatYaza ? astroLabelsFor(selInfo, lang) : []
+          const beliefNote = lang === 'mm'
+            ? 'ရိုးရာအယူအဆအဖြစ် စိတ်ဝင်စားဖွယ်ရာသာ ဖော်ပြထားခြင်းဖြစ်ပြီး ကျမ်းဂန်ဇယားများ အချင်းချင်း ကွဲလွဲနိုင်ပါသည်။'
+            : 'Traditional belief, shown for interest only; published tables can differ from one another.'
           return (
             <div className="space-y-1 mb-3">
               {overlays.market && (
@@ -788,6 +862,34 @@ export default function CalendarPage() {
                 <p className="flex items-center gap-1.5 text-xs text-white/80">
                   <Flag size={13} className="text-red-400 flex-shrink-0" />
                   <span>{lang === 'mm' ? `ရုံးပိတ်ရက် — ${selHoliday}` : `Public holiday — ${selHoliday}`}</span>
+                </p>
+              )}
+              {selSabbath && (
+                <p data-calendar-detail-sabbath className="flex items-center gap-1.5 text-xs text-white/80">
+                  <Flower2 size={13} className="text-teal-300 flex-shrink-0" />
+                  <span>{lang === 'mm' ? `ဥပုသ် — ${selSabbath}` : `Sabbath — ${selSabbath}`}</span>
+                </p>
+              )}
+              {selInfo && overlays.yatYaza && (
+                <p data-calendar-detail-astro className="flex flex-wrap items-center gap-1.5 text-xs text-white/80">
+                  <Star size={13} className="text-emerald-400 flex-shrink-0" />
+                  <span>
+                    {(lang === 'mm' ? 'ရက်ရာဇာ/ပြဿဒါး — ' : 'Yat Yaza/Pyathada — ')
+                      + (selAstro.length ? selAstro.join(' · ') : (lang === 'mm' ? 'မရှိပါ' : 'Neither'))}
+                  </span>
+                  <span data-calendar-astro-note><InfoTip text={beliefNote} lang={lang} /></span>
+                </p>
+              )}
+              {selInfo && overlays.naga && (
+                <p data-calendar-detail-naga className="flex flex-wrap items-center gap-1.5 text-xs text-white/80">
+                  <Compass size={13} className="text-sky-300 flex-shrink-0" />
+                  <span>
+                    {(lang === 'mm' ? 'နဂါးခေါင်း — ' : 'Naga head — ')
+                      + `${NAGA_LABEL[selInfo.naga].arrow} ${lang === 'mm' ? NAGA_LABEL[selInfo.naga].my : NAGA_LABEL[selInfo.naga].en}`}
+                  </span>
+                  {!overlays.yatYaza && (
+                    <span data-calendar-astro-note><InfoTip text={beliefNote} lang={lang} /></span>
+                  )}
                 </p>
               )}
             </div>

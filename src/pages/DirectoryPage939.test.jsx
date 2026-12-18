@@ -84,32 +84,30 @@ const CHANGES_EN_939 = [
   'Listing cards render faster — long lists scroll more smoothly',
 ]
 
-// v9.48 ROLL-FORWARD: tests (F1)/(F2) pin the modal MECHANISM, not a
+// v9.49 ROLL-FORWARD: tests (F1)/(F2) pin the modal MECHANISM, not a
 // frozen version — the prompt only fires when the server version is
-// NEWER than the running APP_VERSION (now 9.48), and the post-update
+// NEWER than the running APP_VERSION (now 9.49), and the post-update
 // modal leads with the CURRENT version's log. So F1/F2 carry the
-// current (9.48) log: serverVersion '9.49' in F1 (a newer version
-// carrying the 9.48 log) and version.json '9.48' in F2. The 9.39 log
+// current (9.49) log: serverVersion '9.50' in F1 (a newer version
+// carrying the 9.49 log) and version.json '9.49' in F2. The 9.39 log
 // itself is still pinned by (F3) below and by version-changes.json.
-// The SAME strings live in version-changes.json (9.48) and in the
-// Header.jsx 9.48 entry (Burmese).
-const CHANGES_MY_948 = [
-  'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်းကို ပညာရေး အမျိုးအစားအောက်သို့ ပြောင်းထည့်လိုက်ပြီ — ပညာရေး ကိုဖွင့်ရင် ကျောင်းစာရင်း အတန်းကို ထိပ်ဆုံးမှာ တွေ့မည်၊ ရှာဖွေ စစ်ထုတ်တာတွေ အရင်အတိုင်းပဲ',
-  'ဘေးဘား (sidebar)၊ မီနူးနဲ့ Community ထဲက ကျောင်းစာရင်း သီးသန့်လင့်ခ်တွေ ဖြုတ်လိုက်ပြီ',
-  'ⓘ ရှင်းလင်းချက် အကွက်က အောက်က ခလုတ်တွေကို ပိတ်မိနေတာ ပြင်ပြီး — အကွက်ပေါ်နေလည်း အောက်က ခလုတ်တွေ နှိပ်လို့ရပြီ၊ အပြင်နှိပ်ရင် အကွက် ပိတ်သွားမည်',
-  'Chat မှာ ပို့ရန် ခလုတ်ကို ပိတ်မိနေသော ခလုတ် ပြင်ပြီး',
-  'အမျိုးအစားများ တင်မရရင် အကြောင်းပြပြီး ပြန်ကြိုးစားရန် ခလုတ် ပေါ်လာမည် — ဖောင် အသေဖြစ်နေတာ မရှိတော့ပါ',
-  'လုပ်ငန်း ပြင်ဆင်တဲ့ ဖောင်မှာ Facebook/Website လိပ်စာ ပုံစံကြောင့် သိမ်းမရဘဲ တိတ်နေတာ ပြင်ပြီး',
-  'သတင်း/အစီအစဉ် အသေးစိတ် စာမျက်နှာ ဖွင့်မရဘဲ error တက်နေတာ ပြင်ပြီး',
+// The SAME strings live in version-changes.json (9.49) and in the
+// Header.jsx 9.49 entry (Burmese).
+const CHANGES_MY_949 = [
+  "ပြက္ခဒိန်မှာ ဥပုသ်နေ့နှင့် အဖိတ်နေ့ ပြပြီ — လဆန်း ၈၊ လပြည့်၊ လဆုတ် ၈၊ လကွယ်နှင့် ဥပုသ်မတိုင်မီ အဖိတ်နေ့တို့ ပါဝင်ပြီး အစမှာ ဖွင့်ထားသည်",
+  "ရက်ရာဇာ/ပြဿဒါး ခလုတ် ထပ်ထည့်ထားသည် — လိုရင် နှိပ်ဖွင့်နိုင်ပြီး ဗုဒ္ဓဟူး မွန်းလွဲ ပြဿဒါးကိုလည်း သီးသန့် ခွဲပြသည်",
+  "နဂါးခေါင်း အရပ် ခလုတ် ထပ်ထည့်ထားသည် — မြန်မာလအလိုက် အရပ်ကို မြှားဖြင့် ပြသည်",
+  "ရက်တစ်ရက် နှိပ်လိုက်ရင် ဥပုသ်၊ ရက်ရာဇာ/ပြဿဒါးနှင့် နဂါးခေါင်း အသေးစိတ် ပေါ်မည် — ရိုးရာအယူအဆ မှတ်ချက်ကို ⓘ နှိပ်ဖတ်နိုင်သည်",
+  "ပြက္ခဒိန် ခလုတ် ခြောက်ခုကို ဖုန်းမှာ ဘေးတိုက်ဆွဲစရာ မလိုဘဲ ခလုတ်ကိုယ်တိုင် နှိပ်ရသော ပုံစံဖြင့် သပ်သပ်ရပ်ရပ် စီထားသည်",
+  "အရင် ရွေးထားသော ဈေးနေ့၊ မြန်မာပြက္ခဒိန်နှင့် ရုံးပိတ်ရက် အနေအထား မပျက်ပါ — အသစ်ထည့်သော ရိုးရာခလုတ် နှစ်ခုသာ အစမှာ ပိတ်ထားသည်",
 ]
-const CHANGES_EN_948 = [
-  'Nationwide Schools moved under the Education category — open Education and the schools list is the first row, search and filters unchanged',
-  'Removed the standalone schools links from the sidebar, menu and Community',
-  'Fixed ⓘ info panels covering the buttons below them — buttons underneath work again and tapping outside closes the panel',
-  'Fixed a floating button covering the Chat send button',
-  'If categories fail to load, forms now say so and offer a retry instead of going dead',
-  'Fixed the edit form silently refusing to save over Facebook/Website address format',
-  'Fixed the news/event detail page crashing instead of opening',
+const CHANGES_EN_949 = [
+  "Sabbath days and their eves now show on the calendar — waxing 8, full moon, waning 8, new moon and the eve before each, on by default",
+  "New Yat Yaza/Pyathada button — tap to show them, with the Wednesday-afternoon Pyathada marked separately",
+  "New Naga head button — the direction for the Myanmar month, shown with an arrow",
+  "Tap any day for its Sabbath, Yat Yaza/Pyathada and Naga head details — the traditional-belief note is under ⓘ",
+  "All six calendar buttons sit neatly on a phone with no sideways scrolling — tap the button itself",
+  "Your saved market day, Myanmar calendar and holiday choices are kept — only the two new traditional buttons start off",
 ]
 const CHANGES_MY_940 = [
   'Category အသစ် ထည့်လိုက်တာနဲ့ ပင်မစာမျက်နှာနဲ့ Directory မှာ ချက်ချင်း ပေါ်ပြီ — ၅ မိနစ် စောင့်စရာ မလိုတော့ပါ',
@@ -495,30 +493,30 @@ describe('v9.39 (E) COLD ENTRY still chains normally to completion', () => {
 
 describe('v9.39 (F) MODAL — full new-version change log, all bullets, from version.json', () => {
   it('(F1) UpdatePrompt renders the full new-version log under the heading', async () => {
-    swMock.serverVersion = '9.49'
-    swMock.serverChanges = { changesMy: CHANGES_MY_948, changesEn: CHANGES_EN_948 }
+    swMock.serverVersion = '9.50'
+    swMock.serverChanges = { changesMy: CHANGES_MY_949, changesEn: CHANGES_EN_949 }
     render(<UpdatePrompt />)
     await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 5000 })
-    for (const item of CHANGES_MY_948) {
+    for (const item of CHANGES_MY_949) {
       expect(screen.getByText(item)).toBeTruthy()
     }
     // Reload + dismiss behaviour is unchanged.
     expect(screen.getByText('ပြန်ဖွင့်မည်')).toBeTruthy()
   }, 20000)
 
-  it('(F2) post-update modal leads with the 9.48 log from live version.json and says "Version 9.48"', async () => {
+  it('(F2) post-update modal leads with the 9.49 log from live version.json and says "Version 9.49"', async () => {
     window.localStorage.setItem('cherry_onboarding_done', '1')
     window.localStorage.removeItem('cherry_last_seen_version')
     const fetchMock = vi.fn(async () => ({
       ok: true,
-      json: async () => ({ version: '9.48', changesMy: CHANGES_MY_948, changesEn: CHANGES_EN_948 }),
+      json: async () => ({ version: '9.49', changesMy: CHANGES_MY_949, changesEn: CHANGES_EN_949 }),
     }))
     vi.stubGlobal('fetch', fetchMock)
     try {
       renderHeader()
       await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 8000 })
-      expect(screen.getByText('Version 9.48')).toBeTruthy()
-      for (const item of CHANGES_MY_948) {
+      expect(screen.getByText('Version 9.49')).toBeTruthy()
+      for (const item of CHANGES_MY_949) {
         expect(screen.getByText(item)).toBeTruthy()
       }
       expect(fetchMock).toHaveBeenCalled()
