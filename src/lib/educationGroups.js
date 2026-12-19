@@ -20,8 +20,17 @@ export const CLOSED_GROUP = {
   id: 'closed', kind: 'closed', mm: 'ပိတ်သိမ်းကျောင်းများ', en: 'Closed schools', count: 4, icon: '🔒',
 }
 
+// v9.51: the audited real listings that are in NEITHER ministry
+// list (lib/educationMerge.js OTHER_SCHOOLS, pinned to this count by
+// education951.test.jsx). Their level is not guessed and they are
+// never counted into the ministry counts above. Sits after the
+// colleges and before closed: open schools first, closed last.
+export const OTHER_GROUP = {
+  id: 'other', kind: 'other', mm: 'အခြားကျောင်းများ', en: 'Other schools', count: 5, icon: '🏫',
+}
+
 export function groupById(id, extra = []) {
-  return [...SCHOOL_GROUPS, ...extra, CLOSED_GROUP].find((g) => g.id === id) || null
+  return [...SCHOOL_GROUPS, OTHER_GROUP, ...extra, CLOSED_GROUP].find((g) => g.id === id) || null
 }
 
 // URL: ?schools=<group id>. The old v9.48 ?schools=1 (and anything

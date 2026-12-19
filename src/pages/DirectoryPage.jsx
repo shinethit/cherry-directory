@@ -15,7 +15,8 @@ import LoadRing from '../components/LoadRing'
 import { LeftRailSlot, RightRailSlot, GenericRightRail, FeaturedRailCard, EmergencyRailCard } from '../components/DesktopRails'
 import ResultsMap from '../components/ResultsMap'
 import LazyChunk from '../lib/lazyChunk'
-import { SCHOOL_GROUPS, CLOSED_GROUP, groupById } from '../lib/educationGroups'
+import { SCHOOL_GROUPS, OTHER_GROUP, CLOSED_GROUP, groupById } from '../lib/educationGroups'
+import { educationPickerRows } from '../lib/educationMerge'
 // v9.35: the list ring is the shared LoadRing (also used by the Home
 // Hero top-5 strip) — kept re-exported under its old name so existing
 // imports keep working.
@@ -1472,6 +1473,9 @@ export default function DirectoryPage() {
         {openGroup.kind === 'colleges' ? (
           <LazyChunk load={() => import('../components/PrivateCollegesSection')}
             props={{ lang }} label="ကောလိပ်စာရင်း" />
+        ) : openGroup.kind === 'other' ? (
+          <LazyChunk load={() => import('../components/OtherSchoolsSection')}
+            props={{ lang }} label="ကျောင်းစာရင်း" />
         ) : (
           <LazyChunk load={() => import('../components/NationwideSchoolsSection')}
             props={{ group: openGroup, lang }} label="ကျောင်းစာရင်း" />
@@ -1490,6 +1494,16 @@ export default function DirectoryPage() {
       ? (levelCat.name_mm || levelCat.name || selectedCategory.name_mm || selectedCategory.name)
       : (levelCat.name || levelCat.name_mm || selectedCategory.name || selectedCategory.name_mm)
     const levelIcon = levelCat.icon || selectedCategory.icon
+    // v9.51: at the Education top level the audited listings live
+    // inside the school groups (lib/educationMerge.js), so the old
+    // ကိုယ်ပိုင် အထက်တန်းကျောင်း and အမျိုးအစားခွဲ မရှိ rows are
+    // gone — unless a live count grows past the audit, in which case
+    // that row returns by itself and nothing new is hidden. Every
+    // other category and level renders exactly as before.
+    const isEducationTop = isEducationCategory && pickerStack.length === 0
+    const educationRows = isEducationTop
+      ? educationPickerRows({ directCount, subcategories })
+      : { showDirect: true, visibleSubcategories: subcategories }
     return (
       <div className="pb-8">
         <RightRailSlot railOnly><GenericRightRail /></RightRailSlot>
@@ -1530,10 +1544,13 @@ export default function DirectoryPage() {
                   (user order 2026-12-19), plus International and
                   private colleges; closed separate and small below.
                   Counts pinned to datasets by education950.test.jsx.
-                  Business sub-categories follow, untouched. */}
-              {isEducationCategory && pickerStack.length === 0 && (
+                  v9.51: အခြားကျောင်းများ (audited listings in
+                  neither ministry list) sits before closed, and the
+                  audited old rows are merged away above — the driving
+                  school follows as its own distinct row. */}
+              {isEducationTop && (
                 <>
-                  {[...SCHOOL_GROUPS, CLOSED_GROUP].map(g => (
+                  {[...SCHOOL_GROUPS, OTHER_GROUP, CLOSED_GROUP].map(g => (
                     <button key={g.id} onClick={() => setSchoolsOpen(g.id)}
                       data-testid={`education-group-${g.id}`}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl card-dark hover:bg-white/8 transition-colors border ${g.kind === 'closed' ? 'border-white/10 opacity-80' : 'border-brand-500/30 bg-brand-500/5'}`}>
@@ -1552,7 +1569,7 @@ export default function DirectoryPage() {
                 </>
               )}
 
-              {hasDirectListings && (
+              {hasDirectListings && educationRows.showDirect && (
                 <button
                   onClick={handleDirectListings}
                   className="w-full flex items-center justify-between p-4 rounded-2xl card-dark hover:bg-white/8 transition-colors border border-brand-500/30 bg-brand-500/5"
@@ -1573,7 +1590,7 @@ export default function DirectoryPage() {
                 </button>
               )}
 
-              {subcategories.map(sub => (
+              {educationRows.visibleSubcategories.map(sub => (
                 <button
                   key={sub.id}
                   onClick={() => handleSubcategorySelect(sub)}

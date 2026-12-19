@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { GraduationCap, Search, X, SlidersHorizontal } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { GraduationCap, Search, X, SlidersHorizontal, ChevronRight } from 'lucide-react'
 import InfoTip from './InfoTip'
 import { LeftRailSlot } from './DesktopRails'
 import {
@@ -10,6 +10,7 @@ import {
   filtersFromParams, paramsFromFilters,
 } from '../lib/nationwideSchools'
 import { baseFiltersForGroup } from '../lib/educationGroups'
+import { listingIdForSchool, listingPath } from '../lib/educationMerge'
 
 // v9.47: နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း — static bundled dataset (see
 // data/nationwideSchools.data.js header); no Supabase table.
@@ -298,6 +299,20 @@ export default function NationwideSchoolsSection({ syncUrl = false, group = null
                 <p className="text-[11px] text-amber-300/80 mt-1 font-myanmar break-words">
                   မှတ်ချက်: {s.note}
                 </p>
+              )}
+              {/* v9.51: this school also has a real directory listing
+                  (audited duplicate, lib/educationMerge.js) — ONE card
+                  here, with the way through to the live listing page
+                  where the phone number etc. are. Never a second card. */}
+              {listingIdForSchool(s) && (
+                <Link
+                  to={listingPath(listingIdForSchool(s))}
+                  data-listing-link={listingIdForSchool(s)}
+                  className="mt-2 flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-brand-600/40 border border-brand-400/40 text-[13px] font-bold text-brand-100 font-myanmar"
+                >
+                  {lang === 'mm' ? 'လုပ်ငန်းစာမျက်နှာ ကြည့်ရန်' : 'View business page'}
+                  <ChevronRight size={15} className="flex-shrink-0" />
+                </Link>
               )}
             </article>
           ))}
