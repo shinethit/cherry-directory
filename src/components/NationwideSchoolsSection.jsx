@@ -9,6 +9,7 @@ import {
   withRegion, withTab, withCurriculum, activeFilterCount,
   filtersFromParams, paramsFromFilters,
 } from '../lib/nationwideSchools'
+import { baseFiltersForGroup } from '../lib/educationGroups'
 
 // v9.47: နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း — static bundled dataset (see
 // data/nationwideSchools.data.js header); no Supabase table.
@@ -46,10 +47,14 @@ const INFO_TEXT_INTERNATIONAL =
   'စာလုံးပေါင်းအမှားများအပါအဝင် ပြင်ဆင်ထားခြင်း မရှိပါ။ ' +
   'တိုင်း/ပြည်နယ် အမည်များသည် အရင်းအမြစ်အလိုက် ကွဲပြားနိုင်သည်။'
 
-export default function NationwideSchoolsSection({ syncUrl = false }) {
+export default function NationwideSchoolsSection({ syncUrl = false, group = null, lang = 'mm' }) {
+  // v9.50: group locks this list to ONE level / International /
+  // closed set (Education picker rows). No tabs, no level dropdown,
+  // clear keeps the lock. Standalone page (group=null) unchanged.
+  const groupBase = baseFiltersForGroup(group)
   const [searchParams, setSearchParams] = useSearchParams()
   const [filters, setFilters] = useState(() =>
-    syncUrl ? filtersFromParams(searchParams) : { ...EMPTY_FILTERS })
+    groupBase ? { ...groupBase } : syncUrl ? filtersFromParams(searchParams) : { ...EMPTY_FILTERS })
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [shown, setShown] = useState(PAGE_SIZE)
 
@@ -75,10 +80,10 @@ export default function NationwideSchoolsSection({ syncUrl = false }) {
     [filters.tab, filters.region, filters.curriculum],
   )
   const closedCount = CLOSED_ALL.length
-  const activeCount = activeFilterCount(filters)
+  const activeCount = group ? [filters.region, filters.township].filter(Boolean).length : activeFilterCount(filters)
   const isClosed = filters.tab === 'closed'
 
-  const clearAll = () => setFilters({ ...EMPTY_FILTERS })
+  const clearAll = () => setFilters(groupBase ? { ...groupBase } : { ...EMPTY_FILTERS })
 
   const selectClass =
     'input-dark w-full min-w-0 rounded-xl px-3 py-2.5 text-sm font-myanmar'
@@ -89,7 +94,7 @@ export default function NationwideSchoolsSection({ syncUrl = false }) {
       <div className="flex items-center gap-2 min-w-0">
         <GraduationCap size={22} className="text-brand-300 flex-shrink-0" />
         <h1 className="font-display font-bold text-xl text-white font-myanmar truncate">
-          နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း
+          {group ? (lang === 'mm' ? group.mm : group.en) : 'နိုင်ငံတစ်ဝန်း ကျောင်းစာရင်း'}
         </h1>
         <InfoTip
           lang="mm"
@@ -126,6 +131,7 @@ export default function NationwideSchoolsSection({ syncUrl = false }) {
       </div>
 
       {/* Tabs: approved per curriculum + one combined closed tab */}
+      {!group && (
       <div className="flex gap-2 mt-3" role="tablist" aria-label="ကျောင်းအမျိုးအစား">
         {CURRICULA.map((c) => {
           const active = !isClosed && filters.curriculum === c.id
@@ -160,6 +166,7 @@ export default function NationwideSchoolsSection({ syncUrl = false }) {
           ပိတ်သိမ်း ({closedCount.toLocaleString('en-US')})
         </button>
       </div>
+      )}
 
       {/* Phone-only filter toggle; >=768 the panel lives in the rail */}
       <button
@@ -206,6 +213,7 @@ export default function NationwideSchoolsSection({ syncUrl = false }) {
               ))}
             </select>
           </div>
+          {!group && (
           <div>
             <label htmlFor="nw-level" className={labelClass}>ကျောင်းအဆင့်</label>
             <select
@@ -220,7 +228,8 @@ export default function NationwideSchoolsSection({ syncUrl = false }) {
               ))}
             </select>
           </div>
-          {(activeCount > 0 || filters.q || isClosed || filters.curriculum !== 'national') && (
+          )}
+          {(activeCount > 0 || filters.q || (!group && (isClosed || filters.curriculum !== 'national'))) && (
             <button
               type="button"
               onClick={clearAll}

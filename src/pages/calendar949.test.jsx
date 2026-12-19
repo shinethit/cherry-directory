@@ -217,7 +217,7 @@ describe('v9.49 (F) CHANGELOG — 9.49 entry, Header match, zero Admin', () => {
     const changes = JSON.parse(read('version-changes.json'))
     expect(changes['9.49'].changesMy).toEqual(CHANGES_MY_949)
     expect(changes['9.49'].changesEn).toEqual(CHANGES_EN_949)
-    expect(JSON.parse(read('package.json')).version).toBe('9.49')
+    expect(JSON.parse(read('package.json')).version).toBe('9.50')
     const header = read(join('src', 'components', 'Header.jsx'))
     expect(header).toContain("{ v: '9.49', date: '2026-12-18'")
     for (const item of CHANGES_MY_949) expect(header).toContain(item)
@@ -225,10 +225,8 @@ describe('v9.49 (F) CHANGELOG — 9.49 entry, Header match, zero Admin', () => {
     expect(entry).not.toMatch(/Admin/i)
     expect(JSON.stringify(changes['9.49'])).not.toMatch(/Admin/i)
     const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.49'"))
-    expect(lead).toContain('2026-12-18')
-    const fallback = header.slice(header.indexOf('LEAD_FALLBACK_MY_949 = ['),
-      header.indexOf('LEAD_FALLBACK_MY_949 = [') + 4000)
-    for (const item of CHANGES_MY_949) expect(fallback).toContain(item)
+    expect(lead).toContain('2026-12-19')
+    // v9.50 roll-forward: fallback now 9.50 (education950.test.jsx)
     const history = header.slice(header.indexOf("{ v: '9.49'"),
       header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'))
     expect(history).not.toMatch(/Admin/i)

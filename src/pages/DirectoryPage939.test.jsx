@@ -493,7 +493,7 @@ describe('v9.39 (E) COLD ENTRY still chains normally to completion', () => {
 
 describe('v9.39 (F) MODAL — full new-version change log, all bullets, from version.json', () => {
   it('(F1) UpdatePrompt renders the full new-version log under the heading', async () => {
-    swMock.serverVersion = '9.50'
+    swMock.serverVersion = '9.51'
     swMock.serverChanges = { changesMy: CHANGES_MY_949, changesEn: CHANGES_EN_949 }
     render(<UpdatePrompt />)
     await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 5000 })
@@ -507,16 +507,17 @@ describe('v9.39 (F) MODAL — full new-version change log, all bullets, from ver
   it('(F2) post-update modal leads with the 9.49 log from live version.json and says "Version 9.49"', async () => {
     window.localStorage.setItem('cherry_onboarding_done', '1')
     window.localStorage.removeItem('cherry_last_seen_version')
+    const cur = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'version-changes.json'), 'utf8'))['9.50']
     const fetchMock = vi.fn(async () => ({
       ok: true,
-      json: async () => ({ version: '9.49', changesMy: CHANGES_MY_949, changesEn: CHANGES_EN_949 }),
+      json: async () => ({ version: '9.50', changesMy: cur.changesMy, changesEn: cur.changesEn }),
     }))
     vi.stubGlobal('fetch', fetchMock)
     try {
       renderHeader()
       await waitFor(() => expect(screen.getByText('ဤ Version မှာ ပြောင်းလဲထားသည်များကတော့')).toBeTruthy(), { timeout: 8000 })
-      expect(screen.getByText('Version 9.49')).toBeTruthy()
-      for (const item of CHANGES_MY_949) {
+      expect(screen.getByText('Version 9.50')).toBeTruthy()
+      for (const item of cur.changesMy) {
         expect(screen.getByText(item)).toBeTruthy()
       }
       expect(fetchMock).toHaveBeenCalled()

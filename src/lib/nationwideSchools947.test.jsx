@@ -210,7 +210,7 @@ describe('v9.47 route / nav (public, BottomNav untouched)', () => {
     expect(read(join('components', 'DesktopRails.jsx'))).not.toContain("path: '/nationwide-schools'")
     expect(read(join('pages', 'CommunityPage.jsx'))).not.toContain("path: '/nationwide-schools'")
     const dir = read(join('pages', 'DirectoryPage.jsx'))
-    expect(dir).toContain('data-testid="education-schools-row"')
+    expect(dir).toContain('education-group-')
     expect(dir).toContain("name === 'Education'")
     expect(dir).toContain("name_mm === 'ပညာရေး'")
   })
@@ -357,7 +357,7 @@ describe('v9.47 (F) CHANGELOG — 9.47 entry, Header match, zero Admin', () => {
     expect(changes['9.47'].changesMy).toEqual(CHANGES_MY_947)
     expect(changes['9.47'].changesEn).toEqual(CHANGES_EN_947)
     const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.49')
+    expect(pkg.version).toBe('9.50')
     const header = read(join('components', 'Header.jsx'))
     expect(header).toContain("{ v: '9.47', date: '2026-12-15'")
     for (const item of CHANGES_MY_947) {
@@ -369,7 +369,7 @@ describe('v9.47 (F) CHANGELOG — 9.47 entry, Header match, zero Admin', () => {
     // v9.49 roll-forward: lead date + fallback now belong to 9.49
     // (pinned in calendar949.test.jsx (F)); history still zero Admin.
     const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.49'"))
-    expect(lead).toContain('2026-12-18')
+    expect(lead).toContain('2026-12-19')
     const history = header.slice(header.indexOf("{ v: '9.49'"), header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'))
     expect(history).not.toMatch(/Admin/i)
   })

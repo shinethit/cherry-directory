@@ -156,16 +156,15 @@ describe('v9.48 PostDetailPage crash', () => {
 describe('v9.48 schools under Education', () => {
   it('DirectoryPage: Education row first, section lazy, back path present', () => {
     const dir = read(join('pages', 'DirectoryPage.jsx'))
-    expect(dir).toContain('data-testid="education-schools-row"')
+    expect(dir).toContain('education-group-')
     expect(dir).toContain("import('../components/NationwideSchoolsSection')")
-    expect(dir).toContain("searchParams.get('schools') === '1'")
-    expect(dir).toContain('2,020')
+    expect(dir).toContain("groupById(searchParams.get('schools'))")
     // Dataset never statically imported into the directory chunk.
     expect(dir).not.toContain("from '../lib/nationwideSchools'")
     // Home Education modal carries the same entry (phone discoverability).
     const home = read(join('pages', 'HomePage.jsx'))
     expect(home).toContain('data-testid="home-education-schools-tile"')
-    expect(home).toContain('&schools=1')
+    expect(home).not.toContain('&schools=1')
   })
 
   it('embedded section does not sync URL (Directory params stay intact)', () => {
@@ -211,7 +210,7 @@ describe('v9.48 (F) CHANGELOG — 9.48 entry, Header match, zero Admin', () => {
     expect(changes['9.48'].changesMy).toEqual(CHANGES_MY_948)
     expect(changes['9.48'].changesEn).toEqual(CHANGES_EN_948)
     const pkg = JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-    expect(pkg.version).toBe('9.49')
+    expect(pkg.version).toBe('9.50')
     const header = read(join('components', 'Header.jsx'))
     expect(header).toContain("{ v: '9.48', date: '2026-12-15'")
     for (const item of CHANGES_MY_948) {
@@ -223,7 +222,7 @@ describe('v9.48 (F) CHANGELOG — 9.48 entry, Header match, zero Admin', () => {
     // v9.49 roll-forward: lead date + fallback now belong to 9.49
     // (pinned in calendar949.test.jsx (F)); history still zero Admin.
     const lead = header.slice(header.indexOf('v{APP_VERSION}'), header.indexOf("{ v: '9.49'"))
-    expect(lead).toContain('2026-12-18')
+    expect(lead).toContain('2026-12-19')
     const history = header.slice(
       header.indexOf("{ v: '9.49'"),
       header.indexOf('].filter((rel) => rel.v !== APP_VERSION)'),
