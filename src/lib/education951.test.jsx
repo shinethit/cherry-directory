@@ -208,15 +208,15 @@ describe('v9.51 wiring, Windows, changelog', () => {
   it('9.51 changelog bullets, Header lead + history match, zero Admin', () => {
     const root = join(srcDir, '..')
     const changes = JSON.parse(readFileSync(join(root, 'version-changes.json'), 'utf8'))
-    expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version).toBe('9.51')
+    expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version).toBe('9.52')
     expect(changes['9.51'].changesMy.length).toBe(5)
     expect(changes['9.51'].changesEn.length).toBe(5)
     const header = read(join('components', 'Header.jsx'))
     expect(header).toContain("{ v: '9.51', date: '2026-12-19'")
-    expect(header).toContain('LEAD_FALLBACK_MY_951')
+    expect(header).toContain('LEAD_FALLBACK_MY_952')
     for (const i of changes['9.51'].changesMy) {
-      // Lead fallback AND history entry both carry every bullet.
-      expect(header.split(i).length - 1).toBe(2)
+      // 9.52 lead replaced the fallback; the 9.51 history entry remains.
+      expect(header.split(i).length - 1).toBe(1)
     }
     expect(JSON.stringify(changes['9.51'])).not.toMatch(/Admin/i)
   })

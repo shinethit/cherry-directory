@@ -104,7 +104,7 @@ describe('v9.50 rendering and wiring', () => {
   it('9.50 changelog bullets, Header match, zero Admin', () => {
     const root = join(srcDir, '..')
     const changes = JSON.parse(readFileSync(join(root, 'version-changes.json'), 'utf8'))
-    expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version).toBe('9.51')
+    expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version).toBe('9.52')
     expect(changes['9.50'].changesMy.length).toBe(5)
     expect(changes['9.50'].changesEn.length).toBe(5)
     const header = read(join('components', 'Header.jsx'))

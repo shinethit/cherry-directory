@@ -217,7 +217,7 @@ describe('v9.49 (F) CHANGELOG — 9.49 entry, Header match, zero Admin', () => {
     const changes = JSON.parse(read('version-changes.json'))
     expect(changes['9.49'].changesMy).toEqual(CHANGES_MY_949)
     expect(changes['9.49'].changesEn).toEqual(CHANGES_EN_949)
-    expect(JSON.parse(read('package.json')).version).toBe('9.51')
+    expect(JSON.parse(read('package.json')).version).toBe('9.52')
     const header = read(join('src', 'components', 'Header.jsx'))
     expect(header).toContain("{ v: '9.49', date: '2026-12-18'")
     for (const item of CHANGES_MY_949) expect(header).toContain(item)

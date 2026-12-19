@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase'
 import { withTimeout } from '../lib/withTimeout'
 import { goBackOrHome } from '../lib/navigation'
 import CategoryManagerPage from './CategoryManagerPage'
+import AdminReclassification952 from '../components/AdminReclassification952'
 import { confirmDialog } from '../lib/confirmDialog'
 import { useAuth } from '../contexts/AuthContext'
 import { useAuditLog } from '../hooks/useAuditLog'
@@ -1287,6 +1288,7 @@ export default function AdminPage() {
 
       {tab === 'categories' && (
         <div className="animate-fade-in -mt-4">
+          {isAdmin && <AdminReclassification952 />}
           <CategoryManagerPage />
         </div>
       )}
